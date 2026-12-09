@@ -1,8 +1,8 @@
 # Brasileiros no Mundo
 
 Painéis da estimativa de brasileiros residentes no exterior, um por ano-base, segundo o
-Ministério das Relações Exteriores. Feitos para o GitHub Pages e para abrir dentro do hub
-https://institutodiasporabrasil.github.io/ (item **Brasileiros no Mundo › População Total**).
+Ministério das Relações Exteriores. Painéis independentes, publicados pelo GitHub Pages em
+https://institutodiasporabrasil.github.io/brasileiros-no-mundo/ (não fazem parte do menu do hub).
 
 **[Ver o painel](./index.html)**
 
@@ -12,7 +12,7 @@ https://institutodiasporabrasil.github.io/ (item **Brasileiros no Mundo › Popu
   tudo: dados, campos, filtros, gráficos, textos e notas.
 - `index.html` (ano-base mais recente) e `<ano>.html` (demais anos): páginas **geradas** a partir de
   `referencias/` pelo script abaixo. Não edite estes arquivos à mão.
-- `assets/painel.css`: o visual padrão do hub (mesmas cores e componentes do painel `brasileiros-eua`,
+- `assets/painel.css`: o visual padrão dos painéis do Instituto (mesmas cores e componentes do painel `brasileiros-eua`,
   com tema claro e escuro), aplicado às classes dos painéis originais.
 - `assets/painel.js`: o que é comum a todas as páginas:
   - as cores dos gráficos seguem o tema;
@@ -20,7 +20,8 @@ https://institutodiasporabrasil.github.io/ (item **Brasileiros no Mundo › Popu
   - o seletor de **ano-base**, que abre a página do ano escolhido e mantém o `?embed=1`;
   - as seções (01, 02, 03…) começam fechadas e abrem pela seta ou todas de uma vez;
   - a barra de filtros fica presa no topo;
-  - o modo embutido do hub esconde logo e título e informa a altura ao hub (`idb-dashboard-height`).
+  - se a página for colocada num iframe (ou aberta com `?embed=1`), esconde logo e título e informa
+    a altura à página que a contém (`idb-dashboard-height`); aberta sozinha, nada muda.
 - `scripts/montar-paginas.mjs`: script Node, sem dependências, que gera as páginas.
 
 ## O que o script muda em cada painel original
