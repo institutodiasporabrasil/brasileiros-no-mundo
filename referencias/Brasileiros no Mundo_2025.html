@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brasileiros no Mundo — MRE, ano-base 2025</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+<style>
+:root{
+  --ink:#12262B; --ink-soft:#3C575E; --muted:#6E838A;
+  --paper:#EEF1EE; --card:#FFFFFF; --line:#DBE2DE;
+  --fb:#1B7A6B; --usb:#C0802A; --other:#7D8F97; --flag:#A8452F;
+  --radius:3px; --gap:18px;
+  --serif:"Charter","Bitstream Charter","Sitka Text",Cambria,"Georgia Pro",Georgia,"Times New Roman",serif;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;
+  font-feature-settings:"tnum" 1,"lnum" 1;padding:24px 20px 60px}
+.wrap{max-width:1240px;margin:0 auto}
+
+.masthead{border-top:3px solid var(--ink);padding-top:16px;margin-bottom:20px}
+.eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px}
+.masthead h1{font-family:var(--serif);font-size:min(4.7vw,60px);line-height:1.06;font-weight:600;
+  letter-spacing:-.022em;max-width:none;white-space:nowrap}
+.masthead .standfirst{margin-top:16px;font-size:16px;line-height:1.5;color:var(--ink-soft);max-width:none}
+@media (max-width:820px){ .masthead h1{white-space:normal;font-size:32px} .masthead .standfirst{font-size:15px} }
+.toolbar{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between;
+  border-top:1px solid var(--line);padding-top:14px;margin-bottom:24px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+.switch{display:inline-flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:7px 14px 7px 11px;font-size:13px;color:var(--ink-soft);cursor:pointer;user-select:none;white-space:nowrap}
+.switch:focus-within{outline:2px solid var(--fb);outline-offset:2px}
+.switch input{accent-color:var(--fb);width:15px;height:15px;cursor:pointer}
+.btn{font:inherit;font-size:13px;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);
+  border-radius:999px;padding:7px 14px;cursor:pointer}
+.btn:hover{border-color:var(--ink-soft);color:var(--ink)}
+
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:0;font-size:12.5px;color:var(--ink-soft)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.swatch{width:11px;height:11px;border-radius:2px;flex:none}
+.sw-fb{background:var(--fb)}.sw-usb{background:var(--usb)}.sw-other{background:var(--other)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:28px}
+.kpi{background:var(--card);padding:16px 18px 15px}
+.kpi .k-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kpi .k-value{font-family:var(--serif);font-size:31px;line-height:1.1;margin:7px 0 3px;font-weight:600}
+.kpi .k-sub{font-size:12.5px;color:var(--ink-soft)}
+.kpi.accent .k-value{color:var(--fb)}
+
+section{margin-bottom:30px}
+.sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--ink);padding-bottom:7px;margin-bottom:var(--gap)}
+.sec-num{font-family:var(--mono);font-size:12px;color:var(--flag);letter-spacing:.04em}
+.sec-head h2{font-family:var(--serif);font-size:20px;font-weight:600;letter-spacing:-.005em}
+.sec-head .sec-note{margin-left:auto;font-size:12px;color:var(--muted);text-align:right}
+
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:var(--gap)}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--gap)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px 18px;min-width:0}
+.card h3{font-size:13.5px;font-weight:650;letter-spacing:-.005em}
+.card .universe{font-size:11.5px;color:var(--muted);margin-top:3px;margin-bottom:12px;line-height:1.35}
+.chart-box{position:relative;height:290px}
+.chart-box.tall{height:430px}
+.chart-box.short{height:210px}
+
+.rail-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px 8px}
+.rail{border-top:1px solid var(--line);padding:13px 0 15px;display:grid;grid-template-columns:250px minmax(0,1fr) 96px;gap:16px;align-items:center}
+.rail:first-of-type{border-top:none}
+.rail-label{font-size:13px;line-height:1.3}
+.rail-label small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.rail-track{position:relative;height:26px}
+.rail-axis{position:absolute;left:0;right:0;top:13px;height:1px;background:var(--line)}
+.rail-conn{position:absolute;top:12px;height:3px;background:linear-gradient(90deg,var(--other),var(--fb));opacity:.45;border-radius:2px}
+.dot{position:absolute;top:6px;width:15px;height:15px;border-radius:50%;transform:translateX(-50%);border:2px solid var(--card)}
+.dot.fb{background:var(--fb);z-index:2}
+.dot.other{background:var(--other);z-index:1}
+.dot-txt{position:absolute;top:-4px;font-size:11px;font-family:var(--mono);color:var(--ink-soft);transform:translateX(-50%);white-space:nowrap}
+.rail-gap{text-align:right;font-family:var(--mono);font-size:13px}
+.rail-gap.pos{color:var(--fb)}
+.rail-gap.neg{color:var(--flag)}
+.rail-scale{display:grid;grid-template-columns:250px minmax(0,1fr) 96px;gap:16px;font-size:10.5px;color:var(--muted);padding-bottom:6px}
+.rail-scale .ticks{display:flex;justify-content:space-between}
+
+.stat-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.stat{background:var(--card);padding:13px 15px}
+.stat .s-label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.stat .s-value{font-family:var(--serif);font-size:23px;margin-top:5px;color:var(--fb)}
+.stat .s-cmp{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+.table-tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;align-items:center}
+.table-tools select,.table-tools input{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--card);color:var(--ink)}
+.table-tools input{min-width:210px}
+.universe-line{font-size:12px;color:var(--muted);margin-bottom:10px;min-height:18px}
+.table-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;max-height:520px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{position:sticky;top:0;background:var(--card);z-index:3;text-align:right;padding:10px 12px;
+  border-bottom:1.5px solid var(--ink);font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);white-space:nowrap;cursor:pointer;user-select:none;font-weight:650}
+thead th:first-child,thead th:nth-child(2){text-align:left}
+thead th:hover{color:var(--ink)}
+thead th[aria-sort]:after{content:"";margin-left:5px}
+thead th[aria-sort="ascending"]:after{content:"▲";font-size:8px}
+thead th[aria-sort="descending"]:after{content:"▼";font-size:8px}
+tbody td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+tbody td:first-child,tbody td:nth-child(2){text-align:left}
+tbody td:first-child{color:var(--muted);font-size:11.5px;white-space:nowrap}
+tbody tr:hover td{background:#F7F9F7}
+.pct{color:var(--ink-soft)}
+.na{color:#A9B7BC}
+sup.rel{color:var(--flag);font-size:9px;margin-left:2px}
+.key{font-size:11.5px;color:var(--muted);margin-top:9px;display:flex;flex-wrap:wrap;gap:4px 18px}
+
+footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);
+  display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between}
+
+@media (max-width:860px){
+  .toolbar{justify-content:flex-start}
+  .controls{justify-content:flex-start}
+  .rail,.rail-scale{grid-template-columns:1fr;gap:6px}
+  .rail-gap{text-align:left}
+  .sec-head .sec-note{display:none}
+}
+@media print{
+  body{background:#fff;padding:0}
+  .controls,.table-tools{display:none}
+  .toolbar{border-top:none;padding-top:0}
+  .card,.kpis,.rail-card,.table-wrap{break-inside:avoid;box-shadow:none}
+  .table-wrap{max-height:none}
+  section{break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.matrix{width:100%;border-collapse:collapse;font-size:13px}
+.matrix td{padding:11px 12px;border-top:1px solid var(--line);vertical-align:top}
+.matrix tr:first-child td{border-top:none}
+.matrix td.cat{font-weight:620;width:31%}
+.matrix td.val{font-weight:640;width:20%}
+.matrix td.per{color:var(--muted);font-size:12px;width:17%}
+.matrix td.chan{color:var(--ink-soft)}
+.meter{display:inline-flex;gap:3px;margin-right:9px;vertical-align:middle}
+.meter i{width:9px;height:9px;border-radius:2px;background:var(--line);display:block}
+.meter i.on{background:var(--flag)}
+.meter i.on.lo{background:var(--fb)}
+.meter i.on.mid{background:var(--usb)}
+.badge{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:650}
+.note-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.note-card{background:var(--card);padding:15px 17px}
+.note-card h4{font-size:13px;font-weight:650;margin-bottom:3px}
+.note-card .sub{font-size:11.5px;color:var(--flag);font-weight:600;margin-bottom:7px}
+.note-card p{font-size:12.5px;color:var(--ink-soft);line-height:1.45}
+
+.masthead .idb-logo{height:42px;width:auto;display:block;margin-bottom:16px}
+@media (max-width:820px){ .masthead .idb-logo{height:34px;margin-bottom:12px} }
+@media print{ .masthead .idb-logo{height:38px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="masthead">
+  <img class="idb-logo" alt="Instituto Diáspora Brasil" src="data:image/png;base64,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">
+  <div class="eyebrow">Ministério das Relações Exteriores · Relatório Consular Anual · ano-base 2025</div>
+  <h1>Brasileiros no Mundo</h1>
+  <p class="standfirst">5.292.906 brasileiros em 142 países e jurisdições.</p>
+</header>
+
+<div class="toolbar">
+  <div class="legend">
+    <span><i class="swatch sw-fb"></i> Série: total publicado na edição do próprio ano-base</span>
+    <span><i class="swatch sw-usb"></i> Série: valor apenas da tabela retrospectiva do MRE</span>
+    <span><i class="swatch sw-other"></i> Série: valor aproximado citado em texto</span>
+  </div>
+  <div class="controls">
+    <label class="switch"><input type="checkbox" id="tg-labels" checked> Rótulos de dados</label>
+    <button class="btn" id="btn-csv">Baixar tabelas (CSV)</button>
+  </div>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>Painel principal — 2025</h2>
+    <span class="sec-note">Distribuição por região, conforme o Anexo 1</span></div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Distribuição regional</h3>
+      <div class="universe">Os oito blocos somam exatamente os 5.292.906 declarados. América do Norte e Europa concentram 78,0% da população estimada.</div>
+      <div class="chart-box"><canvas id="c-regioes"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Participação de cada região</h3>
+      <div class="universe">Em percentual do total mundial</div>
+      <div class="chart-box"><canvas id="c-regioesPct"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Painel por país</h2>
+    <span class="sec-note">142 países e jurisdições</span></div>
+  <div class="card" style="margin-bottom:var(--gap)">
+    <h3>Vinte maiores comunidades</h3>
+    <div class="universe">As dez primeiras respondem por 80,2% do total. Estados Unidos, Portugal e Paraguai juntos chegam a 56,0%. A Guiana Francesa soma as duas linhas do original — “França — Guiana” (Caiena, 93.000) e “Guiana Francesa” (Saint-Georges de l'Oyapock, 92.000) —, totalizando 185.000 e ocupando o 8º lugar.</div>
+    <div class="chart-box tall"><canvas id="c-top"></canvas></div>
+  </div>
+  <div class="table-tools">
+    <select id="f-regiao"></select>
+    <span id="regiao-nota" style="font-size:12px;color:var(--muted)"></span>
+  </div>
+  <div class="card">
+    <h3 id="regiao-titulo">Países da região</h3>
+    <div class="universe">Nem toda linha é um país: “Escócia e Irlanda do Norte” é jurisdição do Consulado-Geral em Edimburgo e aparece destacada do Reino Unido, cujos 190.000 correspondem apenas à jurisdição de Londres.</div>
+    <div class="chart-box tall"><canvas id="c-regiaoPaises"></canvas></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Concentração</h2>
+    <span class="sec-note">Quão desigual é a distribuição</span></div>
+  <div class="stat-strip" id="conc-strip" style="margin-bottom:var(--gap)"></div>
+  <div class="card">
+    <h3>Participação acumulada por posição no ranking</h3>
+    <div class="universe">Percentual do total mundial alcançado pelos n maiores destinos. A curva sobe verticalmente nos primeiros lugares e depois se achata: a maior parte dos 142 registros tem peso desprezível.</div>
+    <div class="chart-box"><canvas id="c-acumulado"></canvas></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>Painel por ano</h2>
+    <span class="sec-note">Quinze anos-base documentados entre 2008 e 2025</span></div>
+  <div class="card" style="margin-bottom:var(--gap)">
+    <h3>Evolução do total estimado</h3>
+    <div class="universe">Série montada a partir das edições de “Brasileiros no Mundo — Estimativas”, “Comunidades Brasileiras no Exterior” e do Relatório Consular Anual, complementadas pela tabela retrospectiva que o MRE publica desde a edição de 2022. Não há publicação para 2011, 2017 e 2019: a linha atravessa esses anos por interpolação visual, sem dado observado. O eixo está em escala de tempo. Ponto cheio verde: total publicado na edição do próprio ano-base. Ponto âmbar: valor disponível apenas na tabela retrospectiva. Losango vazado cinza: valor aproximado citado em texto, sem tabela — caso de 2024. Losango vermelho: valor alternativo para 2012 na tabela retrospectiva, incompatível com o apêndice publicado naquele ano. As oscilações de 2012 e 2015 refletem revisão de critérios pelos postos, não movimento migratório de retorno.</div>
+    <div class="chart-box"><canvas id="c-serie"></canvas></div>
+  </div>
+  <div class="stat-strip" id="serie-strip"></div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">05</span><h2>Notas metodológicas</h2>
+    <span class="sec-note">O que os números medem e onde divergem</span></div>
+  <div class="card">
+    <table class="matrix" id="notas"></table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">06</span><h2>Tabela completa</h2>
+    <span class="sec-note">Os 142 registros de país ou jurisdição de 2025</span></div>
+  <div class="table-tools">
+    <select id="f-tabela"><option value="all">Todas as regiões</option></select>
+    <input type="search" id="f-busca" placeholder="Filtrar países…" aria-label="Filtrar países">
+    <span id="row-count" style="font-size:12px;color:var(--muted)"></span>
+  </div>
+  <div class="table-wrap">
+    <table id="tbl">
+      <thead><tr>
+        <th data-key="regiao">Região</th><th data-key="pais">País ou jurisdição</th>
+        <th data-key="valor">Brasileiros</th><th data-key="pctMundo">% do mundo</th>
+        <th data-key="pctRegiao">% da região</th><th data-key="postos">Postos</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div class="key">
+    <span>Estimativas consulares, não contagem censitária</span>
+  </div>
+</section>
+
+<footer>
+  <span id="f-source"></span>
+  <span>As estimativas do MRE contam nacionais brasileiros, incluindo dupla cidadania e descendentes; os censos dos países de destino contam nascidos no Brasil. São universos distintos.</span>
+</footer>
+
+</div>
+
+<style>
+@media (max-width:860px){ .grid-2{grid-template-columns:1fr} .kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))} .stat-strip{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))} .note-cards{grid-template-columns:1fr} .matrix,.matrix tbody,.matrix tr,.matrix td{display:block;width:auto} .matrix td.cat{width:auto;border-top:1px solid var(--line);padding-bottom:2px} .matrix td.chan{border-top:none;padding-top:0} }
+</style>
+<script id="payload" type="application/json">{"regioes":[["América do Norte",2253225],["Europa",1872945],["América do Sul",730125],["Ásia",234352],["Oceania",84432],["Oriente Médio",65652],["África",42368],["América Central e Caribe",9807]],"paises":{"América do Norte":[["Estados Unidos",2067225,11],["Canadá",151000,4],["México",35000,1]],"Europa":[["Portugal",628000,3],["Espanha",196990,2],["Reino Unido",190000,1],["Alemanha",187090,3],["Itália",159200,2],["França",95000,2],["Suíça",88000,2],["Irlanda",80000,1],["Países Baixos",72000,1],["Bélgica",50000,1],["Escócia e Irlanda do Norte",44000,1],["Suécia",20200,1],["Noruega",13205,1],["Luxemburgo",10000,1],["Áustria",9000,1],["Dinamarca",6728,1],["Rússia",5000,1],["Grécia",4000,1],["Finlândia",3000,1],["Polônia",3000,1],["Turquia",1500,2],["República Tcheca",1427,1],["Hungria",1027,1],["Estônia",900,1],["Chipre",630,1],["Romênia",600,1],["Sérvia",500,1],["Croácia",500,1],["Eslováquia",400,1],["Bulgária",350,1],["Eslovênia",342,1],["Ucrânia",121,1],["Bósnia e Herzegovina",100,1],["Albânia",50,1],["Geórgia",40,1],["Armênia",30,1],["Belarus",15,1]],"América do Sul":[["Paraguai",270000,6],["Guiana Francesa",185000,2],["Argentina",90383,5],["Bolívia",46035,6],["Uruguai",35600,5],["Suriname",30000,1],["Chile",22000,1],["Peru",14712,1],["Colômbia",14450,2],["Guiana",13645,2],["Venezuela",5300,2],["Equador",3000,1]],"Ásia":[["Japão",210213,3],["China",7520,5],["Jordânia",4000,1],["Singapura",2709,1],["Tailândia",2000,1],["República da Coreia",1833,1],["Taiwan",1700,1],["Índia",1620,2],["Indonésia",1000,1],["Malásia",500,1],["Filipinas",400,1],["Vietnã",400,1],["Timor-Leste",150,1],["Cazaquistão",95,1],["Nepal",55,1],["Azerbaijão",50,1],["Paquistão",40,1],["Maldivas",30,1],["Bangladesh",20,1],["Myanmar",15,1],["Coreia do Norte",2,1],["Laos",0,1]],"Oceania":[["Austrália",72420,2],["Nova Zelândia",12000,1],["Papua-Nova Guiné",10,1],["Vanuatu",2,1]],"Oriente Médio":[["Líbano",23000,1],["Emirados Árabes Unidos",15500,1],["Israel",14470,1],["Palestina",6500,1],["Catar",3000,1],["Arábia Saudita",1873,1],["Kuaite",443,1],["Omã",350,1],["Bahrein",271,1],["Iraque",145,1],["Irã",100,1]],"África":[["Angola",30000,1],["África do Sul",3600,2],["Moçambique",2600,1],["Egito",2000,1],["Tunísia",500,1],["Guiné-Bissau",412,1],["Cabo Verde",380,1],["Marrocos",319,1],["Benin",300,1],["Nigéria",255,1],["Senegal",205,1],["Gâmbia",205,1],["Costa do Marfim",190,1],["Quênia",168,1],["São Tomé e Príncipe",167,1],["Namíbia",150,1],["República Centro-Africana",110,1],["Gana",100,1],["Argélia",98,1],["Seicheles",85,1],["Gabão",80,1],["Etiópia",80,1],["Camarões",58,1],["Zâmbia",50,1],["Ilhas Maurício",50,1],["República da Guiné",35,1],["Togo",35,1],["Mali",32,1],["Burkina Faso",30,1],["Guiné Equatorial",30,1],["Botsuana",18,1],["Mauritânia",12,1],["Zimbábue",9,1],["Lesoto",5,1]],"América Central e Caribe":[["Panamá",4500,1],["Costa Rica",1800,1],["República Dominicana",1100,1],["Guatemala",500,1],["Trinidad e Tobago",500,1],["Honduras",415,1],["Bahamas",280,1],["El Salvador",250,1],["Cuba",150,1],["Nicarágua",130,1],["Jamaica",50,1],["Belize",40,1],["Haiti",40,1],["Barbados",33,1],["Ilhas Virgens Britânicas",10,1],["Antígua e Barbuda",4,1],["São Vicente e Granadinas",4,1],["São Cristóvão e Névis",1,1],["Dominica",0,1]]},"postos":[["Nova York","Estados Unidos","América do Norte",500000],["Boston","Estados Unidos","América do Norte",440000],["Miami","Estados Unidos","América do Norte",400000],["Lisboa","Portugal","Europa",370000],["Orlando","Estados Unidos","América do Norte",220000],["Porto","Portugal","Europa",208000],["Londres","Reino Unido","Europa",190000],["Nagoia","Japão","Ásia",120766],["Atlanta","Estados Unidos","América do Norte",120000],["Madri","Espanha","Europa",105990],["Ciudad del Este","Paraguai","América do Sul",105000],["Los Angeles","Estados Unidos","América do Norte",100000],["Caiena","Guiana Francesa","América do Sul",93000],["Saint-Georges de l'Oyapock","Guiana Francesa","América do Sul",92000],["Barcelona","Espanha","Europa",91000],["São Francisco","Estados Unidos","América do Norte",90000],["Toronto","Canadá","América do Norte",90000],["Milão","Itália","Europa",89200],["Dublin","Irlanda","Europa",80000],["Amsterdã","Países Baixos","Europa",72000],["Hartford","Estados Unidos","América do Norte",70000],["Roma","Itália","Europa",70000],["Buenos Aires","Argentina","América do Sul",69538],["Berlim","Alemanha","Europa",65400],["Frankfurt","Alemanha","Europa",65000],["Paris","França","Europa",60000],["Tóquio","Japão","Ásia",57296],["Munique","Alemanha","Europa",56690],["Assunção","Paraguai","América do Sul",55000],["Sydney","Austrália","Oceania",54000],["Faro","Portugal","Europa",50000],["Bruxelas","Bélgica","Europa",50000],["Zurique","Suíça","Europa",49000],["Chicago","Estados Unidos","América do Norte",45000],["Washington","Estados Unidos","América do Norte",44000],["Edimburgo","Escócia e Irlanda do Norte","Europa",44000],["Genebra","Suíça","Europa",39000],["Houston","Estados Unidos","América do Norte",38225],["Cidade do México","México","América do Norte",35000],["Marselha","França","Europa",35000],["Pedro Juan Caballero","Paraguai","América do Sul",35000],["Encarnación","Paraguai","América do Sul",35000],["Hamamatsu","Japão","Ásia",32151],["Salto del Guairá","Paraguai","América do Sul",32000],["Montreal","Canadá","América do Norte",30000],["Paramaribo","Suriname","América do Sul",30000],["Luanda","Angola","África",30000],["Vancouver","Canadá","América do Norte",25000],["Beirute","Líbano","Oriente Médio",23000],["Santiago","Chile","América do Sul",22000],["Estocolmo","Suécia","Europa",20200],["Montevidéu","Uruguai","América do Sul",20000],["Camberra","Austrália","Oceania",18420],["Abu Dhabi","Emirados Árabes Unidos","Oriente Médio",15500],["Lima","Peru","América do Sul",14712],["Tel Aviv","Israel","Oriente Médio",14470],["Oslo","Noruega","Europa",13205],["Cobija","Bolívia","América do Sul",13000],["Puerto Iguazú","Argentina","América do Sul",12500],["Santa Cruz de la Sierra","Bolívia","América do Sul",12000],["Georgetown","Guiana","América do Sul",12000],["Wellington","Nova Zelândia","Oceania",12000],["Bogotá","Colômbia","América do Sul",10450],["Bruxelas","Luxemburgo","Europa",10000],["Viena","Áustria","Europa",9000],["Cochabamba","Bolívia","América do Sul",8800],["Concepción","Paraguai","América do Sul",8000],["Copenhague","Dinamarca","Europa",6728],["Ramala","Palestina","Oriente Médio",6500],["La Paz","Bolívia","América do Sul",6200],["Ottawa","Canadá","América do Norte",6000],["Rivera","Uruguai","América do Sul",5500],["Chuí","Uruguai","América do Sul",5100],["Moscou","Rússia","Europa",5000],["Panamá","Panamá","América Central e Caribe",4500],["Artigas","Uruguai","América do Sul",4200],["Atenas","Grécia","Europa",4000],["Letícia","Colômbia","América do Sul",4000],["Amã","Jordânia","Ásia",4000],["Paso de los Libres","Argentina","América do Sul",3965],["Córdoba","Argentina","América do Sul",3580],["Puerto Quijarro","Bolívia","América do Sul",3500],["Caracas","Venezuela","América do Sul",3500],["Helsinque","Finlândia","Europa",3000],["Varsóvia","Polônia","Europa",3000],["Quito","Equador","América do Sul",3000],["Xangai","China","Ásia",3000],["Doha","Catar","Oriente Médio",3000],["Singapura","Singapura","Ásia",2709],["Maputo","Moçambique","África",2600],["Guayaramerín","Bolívia","América do Sul",2535],["Pretória","África do Sul","África",2400],["Cantão","China","Ásia",2000],["Bangkok","Tailândia","Ásia",2000],["Cairo","Egito","África",2000],["Riade","Arábia Saudita","Oriente Médio",1873],["Seul","República da Coreia","Ásia",1833],["Santa Elena de Uairén","Venezuela","América do Sul",1800],["São José","Costa Rica","América Central e Caribe",1800],["Taipé","Taiwan","Ásia",1700],["Lethem","Guiana","América do Sul",1645],["Nova Delhi","Índia","Ásia",1500],["Praga","República Tcheca","Europa",1427],["Pequim","China","Ásia",1200],["Hong Kong","China","Ásia",1200],["Cidade do Cabo","África do Sul","África",1200],["São Domingos","República Dominicana","América Central e Caribe",1100],["Budapeste","Hungria","Europa",1027],["Istambul","Turquia","Europa",1000],["Jacarta","Indonésia","Ásia",1000],["Talin","Estônia","Europa",900],["Mendoza","Argentina","América do Sul",800],["Rio Branco","Uruguai","América do Sul",800],["Nicósia","Chipre","Europa",630],["Bucareste","Romênia","Europa",600],["Ancara","Turquia","Europa",500],["Belgrado","Sérvia","Europa",500],["Zagreb","Croácia","Europa",500],["Kuala Lumpur","Malásia","Ásia",500],["Túnis","Tunísia","África",500],["Guatemala","Guatemala","América Central e Caribe",500],["Port-of-Spain","Trinidad e Tobago","América Central e Caribe",500],["Kuaite","Kuaite","Oriente Médio",443],["Tegucigalpa","Honduras","América Central e Caribe",415],["Bissau","Guiné-Bissau","África",412],["Bratislava","Eslováquia","Europa",400],["Manila","Filipinas","Ásia",400],["Hanói","Vietnã","Ásia",400],["Praia","Cabo Verde","África",380],["Sófia","Bulgária","Europa",350],["Mascate","Omã","Oriente Médio",350],["Liubliana","Eslovênia","Europa",342],["Rabat","Marrocos","África",319],["Cotonou","Benin","África",300],["Nassau","Bahamas","América Central e Caribe",280],["Manama","Bahrein","Oriente Médio",271],["Lagos","Nigéria","África",255],["São Salvador","El Salvador","América Central e Caribe",250],["Dacar","Senegal","África",205],["Dacar","Gâmbia","África",205],["Abidjã","Costa do Marfim","África",190],["Nairóbi","Quênia","África",168],["São Tomé","São Tomé e Príncipe","África",167],["Díli","Timor-Leste","Ásia",150],["Windhoek","Namíbia","África",150],["Havana","Cuba","América Central e Caribe",150],["Bagdá","Iraque","Oriente Médio",145],["Manágua","Nicarágua","América Central e Caribe",130],["Kiev","Ucrânia","Europa",121],["Chengdu","China","Ásia",120],["Mumbai","Índia","Ásia",120],["Brazzaville","República Centro-Africana","África",110],["Sarajevo","Bósnia e Herzegovina","Europa",100],["Teerã","Irã","Oriente Médio",100],["Acra","Gana","África",100],["Argel","Argélia","África",98],["Astana","Cazaquistão","Ásia",95],["Dar es Salaam","Seicheles","África",85],["Libreville","Gabão","África",80],["Adis Abeba","Etiópia","África",80],["Iaundê","Camarões","África",58],["Katmandu","Nepal","Ásia",55],["Tirana","Albânia","Europa",50],["Baku","Azerbaijão","Ásia",50],["Lusaca","Zâmbia","África",50],["Pretória","Ilhas Maurício","África",50],["Kingston","Jamaica","América Central e Caribe",50],["Tbilisi","Geórgia","Europa",40],["Islamabad","Paquistão","Ásia",40],["Belmopan","Belize","América Central e Caribe",40],["Porto Príncipe","Haiti","América Central e Caribe",40],["Conacri","República da Guiné","África",35],["Lomé","Togo","África",35],["Bridgetown","Barbados","América Central e Caribe",33],["Bamako","Mali","África",32],["Ierevan","Armênia","Europa",30],["Colombo","Maldivas","Ásia",30],["Uagadugu","Burkina Faso","África",30],["Malabo","Guiné Equatorial","África",30],["Daca","Bangladesh","Ásia",20],["Gaborone","Botsuana","África",18],["Minsk","Belarus","Europa",15],["Yangon","Myanmar","Ásia",15],["Nouakchott","Mauritânia","África",12],["Camberra","Papua-Nova Guiné","Oceania",10],["Bridgetown","Ilhas Virgens Britânicas","América Central e Caribe",10],["Harare","Zimbábue","África",9],["Pretória","Lesoto","África",5],["Bridgetown","Antígua e Barbuda","América Central e Caribe",4],["Kingstown","São Vicente e Granadinas","América Central e Caribe",4],["Pyongyang","Coreia do Norte","Ásia",2],["Camberra","Vanuatu","Oceania",2],["Bridgetown","São Cristóvão e Névis","América Central e Caribe",1],["Bangkok","Laos","Ásia",0],["Castries","Dominica","América Central e Caribe",0]],"declarados":{"América do Norte":2253225,"Europa":1872945,"América do Sul":730125,"Ásia":234352,"Oceania":84432,"Oriente Médio":65652,"África":42368,"América Central e Caribe":9807},"total":5292906,"serie":[[2008,3040993,"2ª edição, set. 2009 — ano-base 2008","edicao"],[2009,3180074,"Tabela retrospectiva do MRE, edição ano-base 2022","retro"],[2010,3122813,"3ª edição, jun. 2011 — ano-base 2010","edicao"],[2012,2547079,"Apêndice “Número e distribuição de brasileiros no mundo”, 2012","edicao"],[2013,2801249,"Edição ano-base 2013","edicao"],[2014,3105922,"Edição ano-base 2014","edicao"],[2015,2722316,"Tabela retrospectiva do MRE, edição ano-base 2022","retro"],[2016,3083255,"Tabela retrospectiva do MRE, edição ano-base 2022","retro"],[2018,3590022,"Tabela retrospectiva do MRE, edição ano-base 2022","retro"],[2020,4215800,"Tabela retrospectiva do MRE, edição ano-base 2022","retro"],[2021,4404255,"Edição ano-base 2021","edicao"],[2022,4598735,"Edição ano-base 2022","edicao"],[2023,4996951,"Edição ano-base 2023, tabela de distribuição regional","edicao"],[2024,5180000,"Valor aproximado citado no texto do RCA 2025","aprox"],[2025,5292906,"Relatório Consular Anual 2025","edicao"]],"serieAlt":[[2012,1898762,"Tabela retrospectiva do MRE (edição 2022): diverge do apêndice publicado em 2012"]]}</script>
+<script>
+
+(function(){
+"use strict";
+
+const D = JSON.parse(document.getElementById("payload").textContent);
+const C = { fb:"#1B7A6B", usb:"#C0802A", other:"#7D8F97", ink:"#12262B", line:"#DBE2DE", muted:"#6E838A", flag:"#A8452F" };
+const CORES = ["#12564C","#1B7A6B","#2E8F7E","#4E9C8E","#6BA79A","#8CBBB1","#A9CCC4","#C4DCD6"];
+const STATE = { labels:true, regiao:"América do Norte", tabela:"all", query:"", sort:{ key:"valor", dir:-1 } };
+
+const nf  = new Intl.NumberFormat("pt-BR");
+const nf1 = new Intl.NumberFormat("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const nf2 = new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num = v => v == null ? "n/d" : nf.format(Math.round(v));
+const pct = v => v == null ? "n/d" : nf1.format(v) + "%";
+const mi  = v => v >= 1e6 ? nf2.format(v/1e6) + " mi" : nf.format(Math.round(v/1e3)) + " mil";
+const compact = v => v >= 1e6 ? nf1.format(v/1e6)+" mi" : v >= 1000 ? nf.format(Math.round(v/1000))+" mil" : nf.format(v);
+
+const TODOS = Object.entries(D.paises).flatMap(([reg, lst]) =>
+  lst.map(p => ({ regiao:reg, pais:p[0], valor:p[1], postos:p[2],
+                  pctMundo:p[1]/D.total*100, pctRegiao:p[1]/D.declarados[reg]*100 })))
+  .sort((a,b)=>b.valor-a.valor);
+
+function renderKPIs(){
+  const eua = TODOS.find(p=>p.pais === "Estados Unidos").valor;
+  const top10 = TODOS.slice(0,10).reduce((s,p)=>s+p.valor,0);
+  const an = D.declarados["América do Norte"] + D.declarados["Europa"];
+  const cards = [
+    { l:"Brasileiros no exterior", v:mi(D.total), s:"estimativa consular, ano-base 2025", accent:true },
+    { l:"Estados Unidos", v:pct(eua/D.total*100), s:num(eua)+" pessoas — dois em cada cinco" },
+    { l:"América do Norte e Europa", v:pct(an/D.total*100), s:"as duas maiores regiões somadas" },
+    { l:"Dez maiores destinos", v:pct(top10/D.total*100), s:"de 142 países e jurisdições" },
+    { l:"Crescimento 2021–2025", v:"+20,2%", s:"de 4.404.255 para 5.292.906" },
+    { l:"Crescimento 2024–2025", v:"+2,2%", s:"sobre os cerca de 5,18 mi citados para 2024" }
+  ];
+  document.getElementById("kpis").innerHTML = cards.map(c=>`
+    <div class="kpi${c.accent?" accent":""}">
+      <div class="k-label">${c.l}</div><div class="k-value">${c.v}</div><div class="k-sub">${c.s}</div>
+    </div>`).join("");
+}
+
+function renderStrips(){
+  const strip = (id,arr)=>document.getElementById(id).innerHTML = arr.map(s=>
+    `<div class="stat"><div class="s-label">${s.l}</div><div class="s-value">${s.v}</div><div class="s-cmp">${s.c}</div></div>`).join("");
+  const acum = n => TODOS.slice(0,n).reduce((s,p)=>s+p.valor,0)/D.total*100;
+  let n90 = 0, soma = 0;
+  for (const p of TODOS){ soma += p.valor; n90++; if (soma/D.total >= .9) break; }
+  strip("conc-strip", [
+    { l:"Maior destino", v:pct(acum(1)), c:"Estados Unidos" },
+    { l:"Três maiores destinos", v:pct(acum(3)), c:"Estados Unidos, Portugal e Paraguai" },
+    { l:"Dez maiores destinos", v:pct(acum(10)), c:"de 142 registros" },
+    { l:"Para chegar a 90%", v:n90 + " destinos", c:"os outros " + (TODOS.length-n90) + " somam 10%" },
+    { l:"Mediana", v:num(TODOS[Math.floor(TODOS.length/2)].valor), c:"metade dos registros tem menos que isso" }
+  ]);
+  strip("serie-strip", [
+    { l:"2008", v:mi(3040993), c:"primeiro ano-base documentado na série" },
+    { l:"2012", v:mi(2547079), c:"queda de 18,4% sobre 2010 — revisão de método" },
+    { l:"2020", v:mi(4215800), c:"alta de 36,7% sobre 2016" },
+    { l:"2025", v:mi(D.total), c:"o ano detalhado neste painel" },
+    { l:"2008–2025", v:"+74,1%", c:"crescimento acumulado das estimativas consulares" }
+  ]);
+}
+
+/* ---------- gráficos ---------- */
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+Chart.defaults.font.size = 11.5;
+Chart.defaults.color = C.muted;
+Chart.defaults.animation = false;
+Chart.defaults.maintainAspectRatio = false;
+const charts = {};
+
+const valueLabels = {
+  id:"valueLabels",
+  afterDatasetsDraw(chart){
+    if (!STATE.labels) return;
+    const ctx = chart.ctx, horiz = chart.options.indexAxis === "y", line = chart.config.type === "line";
+    ctx.save(); ctx.font = "600 9px " + Chart.defaults.font.family; ctx.fillStyle = C.ink;
+    chart.data.datasets.forEach((ds,di)=>{
+      const meta = chart.getDatasetMeta(di);
+      if (meta.hidden || ds.noLabels) return;
+      meta.data.forEach((el,i)=>{
+        if (ds.showAt && !ds.showAt[i]) return;
+        const raw = ds.data[i];
+        const v = (raw && typeof raw === "object") ? raw.y : raw;
+        if (v == null || !isFinite(v)) return;
+        if (!line && (horiz ? el.height : el.width) < 7) return;
+        const txt = (ds.fmt || num)(v, i);
+        if (line){ ctx.textAlign="center";
+          if (ds.below && ds.below[i]){ ctx.textBaseline="top"; ctx.fillText(txt, el.x, el.y + 9); }
+          else { ctx.textBaseline="bottom"; ctx.fillText(txt, el.x, el.y - 8); } }
+        else if (horiz){ ctx.textAlign="left"; ctx.textBaseline="middle"; ctx.fillText(txt, el.x + 4, el.y); }
+        else { ctx.textAlign="center"; ctx.textBaseline="bottom"; ctx.fillText(txt, el.x, el.y - 4); }
+      });
+    });
+    ctx.restore();
+  }
+};
+
+function make(id,cfg){ if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); }
+
+function bars(id, labels, datasets, o){
+  o = o || {};
+  const horiz = !!o.horizontal, fmt = o.fmt || num;
+  datasets.forEach(d=>{ d.fmt = d.fmt || fmt; d.borderWidth = 0; d.borderRadius = 2;
+    d.barPercentage = o.barPercentage || .86; d.categoryPercentage = o.categoryPercentage || .72; });
+  const scaleVal = Object.assign({ beginAtZero:!o.log, grace:"16%", grid:{ color:C.line, drawTicks:false },
+    border:{display:false}, ticks:{ callback:v=>(o.axisFmt||compact)(v) } }, o.log ? { type:"logarithmic", min:1 } : {});
+  const scaleCat = { grid:{ display:false }, border:{ color:C.line },
+    ticks:{ autoSkip:false, maxRotation:0, callback:function(v){ const l=this.getLabelForValue(v);
+      return (typeof l==="string" && l.length>30)? l.slice(0,29)+"…" : l; } } };
+  make(id, { type:"bar", data:{ labels, datasets }, plugins:[valueLabels],
+    options:{ indexAxis: horiz ? "y" : "x", layout:{ padding:{ top:12, right: horiz ? 30 : 0 } },
+      plugins:{ legend:{ display:!!o.legend },
+        tooltip:{ backgroundColor:C.ink, padding:10, cornerRadius:3,
+          callbacks:{ label: ctx => " " + (ctx.dataset.fmt||fmt)(horiz?ctx.parsed.x:ctx.parsed.y, ctx.dataIndex) } } },
+      scales: horiz ? { x:scaleVal, y:scaleCat } : { x:scaleCat, y:scaleVal } } });
+}
+
+function buildAll(){
+  bars("c-regioes", D.regioes.map(r=>r[0]),
+    [{ label:"Brasileiros", data: D.regioes.map(r=>r[1]),
+       backgroundColor: D.regioes.map((r,i)=>CORES[i]) }],
+    { horizontal:true, categoryPercentage:.7 });
+  charts["c-regioes"].options.plugins.tooltip.callbacks.afterLabel =
+    ctx => "  " + pct(D.regioes[ctx.dataIndex][1]/D.total*100) + " do total mundial";
+  charts["c-regioes"].update("none");
+
+  bars("c-regioesPct", D.regioes.map(r=>r[0]),
+    [{ label:"Participação", data: D.regioes.map(r=>r[1]/D.total*100), fmt:pct,
+       backgroundColor: D.regioes.map((r,i)=>CORES[i]) }],
+    { horizontal:true, fmt:pct, axisFmt:v=>v+"%", categoryPercentage:.7 });
+
+  const top = TODOS.slice(0,20);
+  bars("c-top", top.map(p=>p.pais),
+    [{ label:"Brasileiros", data: top.map(p=>p.valor),
+       backgroundColor: top.map((p,i)=> i === 0 ? C.flag : C.fb) }],
+    { horizontal:true, categoryPercentage:.82 });
+  charts["c-top"].options.plugins.tooltip.callbacks.afterLabel =
+    ctx => "  " + pct(top[ctx.dataIndex].pctMundo) + " do total · " + top[ctx.dataIndex].regiao;
+  charts["c-top"].update("none");
+
+  buildRegiao();
+
+  const acum = [];
+  let soma = 0;
+  TODOS.forEach(p=>{ soma += p.valor; acum.push(soma/D.total*100); });
+  make("c-acumulado", { type:"line",
+    data:{ labels: TODOS.map((p,i)=>i+1),
+      datasets:[{ data: acum, borderColor:C.fb, backgroundColor:"rgba(27,122,107,.10)",
+        fill:true, tension:.2, borderWidth:2, pointRadius:0, noLabels:true }] },
+    options:{ plugins:{ legend:{display:false},
+        tooltip:{ backgroundColor:C.ink, padding:10, cornerRadius:3, intersect:false, mode:"index",
+          callbacks:{ title: it => "Os " + it[0].label + " maiores destinos",
+                      label: ctx => " " + pct(ctx.parsed.y) + " do total mundial",
+                      afterLabel: ctx => "  até " + TODOS[ctx.dataIndex].pais } } },
+      scales:{ x:{ grid:{display:false}, border:{color:C.line},
+                 title:{display:true,text:"Destinos, em ordem decrescente"},
+                 ticks:{ maxTicksLimit:12, autoSkip:true } },
+               y:{ beginAtZero:true, max:100, grid:{color:C.line, drawTicks:false},
+                   border:{display:false}, ticks:{ callback:v=>v+"%" } } } } });
+
+  const s = D.serie;
+  const COR_PT = { edicao:C.fb, retro:C.usb, aprox:"#FFFFFF" };
+  const BORDA_PT = { edicao:C.fb, retro:C.usb, aprox:C.other };
+  const rotular = new Set([2008,2012,2016,2020,2023,2025]);
+  make("c-serie", { type:"line",
+    data:{ datasets:[
+      { label:"Total estimado", data: s.map(x=>({x:x[0], y:x[1]})), fmt:num,
+        borderColor:C.fb, backgroundColor:"rgba(27,122,107,.08)", borderWidth:2,
+        fill:false, tension:0, showLine:true, spanGaps:true,
+        pointRadius: s.map(x=>x[3]==="aprox" ? 5 : 5.5),
+        pointStyle: s.map(x=>x[3]==="aprox" ? "rectRot" : "circle"),
+        pointBackgroundColor: s.map(x=>COR_PT[x[3]]),
+        pointBorderColor: s.map(x=>BORDA_PT[x[3]]),
+        pointBorderWidth:2, below: s.map(x=>x[3]==="aprox"),
+        showAt: s.map(x=>rotular.has(x[0])) },
+      { label:"Valor divergente", data: D.serieAlt.map(x=>({x:x[0], y:x[1]})), fmt:num,
+        borderColor:C.flag, backgroundColor:"#FFFFFF", showLine:false,
+        pointRadius:5, pointStyle:"rectRot", pointBackgroundColor:"#FFFFFF",
+        pointBorderColor:C.flag, pointBorderWidth:2, below:[true], showAt:[true] }] },
+    plugins:[valueLabels],
+    options:{ layout:{padding:{top:24, right:46, left:10, bottom:6}},
+      plugins:{ legend:{display:false},
+        tooltip:{ backgroundColor:C.ink, padding:10, cornerRadius:3,
+          callbacks:{ title: it => "Ano-base " + it[0].parsed.x,
+                      label: ctx => " " + num(ctx.parsed.y),
+                      afterLabel: ctx => "  " + (ctx.datasetIndex === 0
+                        ? s.find(x=>x[0]===ctx.parsed.x)[2]
+                        : D.serieAlt[0][2]) } } },
+      scales:{ x:{ type:"linear", min:2007, max:2026, grid:{display:false}, border:{color:C.line},
+                   title:{display:true,text:"Ano-base · sem publicação para 2011, 2017 e 2019"},
+                   afterBuildTicks: a => { a.ticks = s.map(x=>({ value:x[0] })); },
+                   ticks:{ autoSkip:false, maxRotation:0, font:{size:10.5}, callback:v=>String(v) } },
+               y:{ beginAtZero:true, grace:"14%", grid:{color:C.line, drawTicks:false},
+                   border:{display:false}, ticks:{ callback:v=>compact(v) } } } } });
+}
+
+function buildRegiao(){
+  const lst = D.paises[STATE.regiao].slice().sort((a,b)=>b[1]-a[1]);
+  const decl = D.declarados[STATE.regiao];
+  const menor = lst[lst.length-1][1] || 1;
+  bars("c-regiaoPaises", lst.map(p=>p[0]),
+    [{ label:"Brasileiros", data: lst.map(p=>p[1]),
+       backgroundColor: lst.map((p,i)=> i === 0 ? C.flag : C.fb) }],
+    { horizontal:true, log: lst[0][1]/menor > 500,
+      axisFmt:v=>compact(v), categoryPercentage:.86 });
+  charts["c-regiaoPaises"].options.plugins.tooltip.callbacks.afterLabel =
+    ctx => "  " + pct(lst[ctx.dataIndex][1]/decl*100) + " da região";
+  charts["c-regiaoPaises"].update("none");
+  document.getElementById("regiao-titulo").textContent = STATE.regiao;
+  document.getElementById("regiao-nota").textContent =
+    num(decl) + " brasileiros · " + lst.length + " registros · " +
+    pct(decl/D.total*100) + " do total mundial" +
+    (lst[0][1]/menor > 500 ? " · escala logarítmica" : "");
+}
+
+/* ---------- blocos ---------- */
+const NOTAS = [
+  ["Seção 1 e Anexo 1 divergem em 30 pessoas",
+   "A tabela regional da seção 1 atribui 1.872.915 brasileiros à Europa e 65.682 ao Oriente Médio; o Anexo 1 soma 1.872.945 e 65.652. A diferença é simétrica — 30 pessoas deslocadas de um bloco para o outro — e o total de 5.292.906 é idêntico nas duas. Este painel usa o Anexo 1, única versão que fecha país a país."],
+  ["Estimativa, não contagem",
+   "Os números são registros informados pelas repartições consulares e diplomáticas, não recenseamento. Contam nacionais brasileiros, o que inclui dupla cidadania e descendentes nascidos fora do país — universo mais amplo que o dos censos de destino, que contam apenas nascidos no Brasil. Não há margem de erro nem metodologia de estimação publicada."],
+  ["A Guiana Francesa aparece duas vezes no original",
+   "“França — Guiana” (Consulado-Geral em Caiena, 93.000) e “Guiana Francesa” (Consulado em Saint-Georges de l'Oyapock, 92.000) descrevem o mesmo território sob dois postos. Este painel soma as duas linhas: com 185.000 brasileiros, a Guiana Francesa é o segundo destino da América do Sul, à frente da Argentina, e o oitavo no mundo. Com a fusão, o número de países e jurisdições passa de 143, no original, para 142."],
+  ["Jurisdição consular não é país",
+   "Seis postos respondem por mais de um país: Bruxelas (Bélgica e Luxemburgo), Pretória (África do Sul, Lesoto e Ilhas Maurício), Camberra (Austrália, Papua-Nova Guiné e Vanuatu), Bridgetown (quatro ilhas do Caribe), Dacar (Senegal e Gâmbia) e Bangkok (Tailândia e Laos). Há ainda registro que não é país: “Escócia e Irlanda do Norte” (44.000), jurisdição de Edimburgo, listada à parte do Reino Unido."],
+  ["Arredondamento generalizado",
+   "Dos 195 registros de posto, 66 têm valor múltiplo exato de 1.000 e concentram 83,7% da população estimada; 23 são múltiplos de 10.000. Valores como 500.000 em Nova York ou 400.000 em Miami são ordens de grandeza declaradas, não medições. Diferenças de poucos milhares entre destinos não são interpretáveis."],
+  ["A série tem lacunas e uma contradição interna",
+   "Não há publicação para 2011, 2017 e 2019, e o valor de 2024 é apenas aproximado, citado no texto do RCA 2025 sem tabela. Mais grave: para 2012 há dois números oficiais incompatíveis — 2.547.079 no apêndice publicado naquele ano e 1.898.762 na tabela retrospectiva que o MRE passou a divulgar a partir da edição de 2022, diferença de 34%. Os dois estão no gráfico. As quedas de 2012 e 2015 refletem revisão de critérios pelos postos, não emigração de retorno: a série mede o esforço de mensuração tanto quanto a população."],
+  ["Correção do painel anterior",
+   "A edição de 2021 deste painel atribuía 3.044.762 brasileiros ao ano-base 2008. O valor documentado na 2ª edição de “Brasileiros no Mundo — Estimativas” (setembro de 2009), que consolida as consultas de fim de 2008, é 3.040.993. A publicação de julho de 2008, referente a consultas de fim de 2007, não fornece total único: apresenta maior estimativa, menor estimativa e estimativa dos postos, e por isso não entra na série."],
+  ["Três jurisdições sem informação",
+   "Iquitos (Peru), Phnom Penh (Camboja) e Kinshasa (República Democrática do Congo) constam do Anexo 1 como “não informado”. O Camboja e a República Democrática do Congo ficam, portanto, fora da contagem por país, ainda que o relatório registre 21 atendimentos de tráfico de pessoas no Camboja em 2025."],
+  ["O que mudou desde o painel de 2021",
+   "A edição de 2025 abandona os registros agregados por jurisdição consular do tipo “Espanha e Andorra” ou “Itália, Malta e San Marino”, passando a listar o país e o posto responsável. O número de registros de país cai de 160 para 143 (142 neste painel, que soma as duas linhas da Guiana Francesa), enquanto a população estimada cresce 20,2%. A queda na contagem de registros é efeito de classificação, não de encolhimento da presença brasileira."],
+];
+
+function renderBlocos(){
+  document.getElementById("notas").innerHTML = NOTAS.map(n=>
+    `<tr><td class="cat">${n[0]}</td><td class="chan">${n[1]}</td></tr>`).join("");
+  const sel = document.getElementById("f-regiao");
+  D.regioes.forEach(r=>{ const o=document.createElement("option"); o.value=r[0]; o.textContent=r[0];
+    if (r[0] === STATE.regiao) o.selected = true; sel.appendChild(o); });
+  sel.addEventListener("change", e=>{ STATE.regiao = e.target.value; buildRegiao(); });
+  const t = document.getElementById("f-tabela");
+  D.regioes.forEach(r=>{ const o=document.createElement("option"); o.value=r[0]; o.textContent=r[0]; t.appendChild(o); });
+  t.addEventListener("change", e=>{ STATE.tabela = e.target.value; renderTable(); });
+}
+
+/* ---------- tabela ---------- */
+function renderTable(){
+  let rows = TODOS.filter(r =>
+    (STATE.tabela === "all" || r.regiao === STATE.tabela) &&
+    (!STATE.query || r.pais.toLowerCase().includes(STATE.query)));
+  const k = STATE.sort.key, d = STATE.sort.dir;
+  rows = rows.slice().sort((a,b)=>{
+    const x=a[k], y=b[k];
+    return typeof x === "string" ? d * x.localeCompare(y,"pt-BR") : d * (x-y);
+  });
+  document.getElementById("tbody").innerHTML = rows.map(r=>`<tr>
+    <td>${r.regiao}</td><td>${r.pais}</td><td style="font-weight:620">${num(r.valor)}</td>
+    <td class="pct">${nf2.format(r.pctMundo)}%</td><td class="pct">${nf1.format(r.pctRegiao)}%</td>
+    <td class="pct">${r.postos}</td></tr>`).join("");
+  document.getElementById("row-count").textContent = rows.length + " de " + TODOS.length + " registros";
+}
+
+function exportCSV(){
+  const esc = v => /[",\n]/.test(String(v)) ? '"'+String(v).replace(/"/g,'""')+'"' : v;
+  const lines = [["Nível","Região","País ou jurisdição","Posto responsável","Brasileiros","% do mundo","% da região"].join(",")];
+  TODOS.forEach(r=>lines.push(["País", r.regiao, r.pais, "", r.valor, r.pctMundo.toFixed(3), r.pctRegiao.toFixed(2)].map(esc).join(",")));
+  D.postos.forEach(([posto,pais,regiao,valor])=>lines.push(
+    ["Posto", regiao, pais, posto, valor, (valor/D.total*100).toFixed(3), ""].map(esc).join(",")));
+  lines.push("");
+  D.serie.forEach(x=>lines.push(["Série anual", "", "Total mundial", "", x[1], "", ""].map(esc).join(",") + "," + esc(x[0]) + "," + esc(x[2])));
+  D.serieAlt.forEach(x=>lines.push(["Série anual (valor divergente)", "", "Total mundial", "", x[1], "", ""].map(esc).join(",") + "," + esc(x[0]) + "," + esc(x[2])));
+  lines.push("");
+  lines.push(esc("Fonte: Ministério das Relações Exteriores, Relatório Consular Anual 2025, seção 1 e Anexo 1. Total declarado: 5.292.906."));
+  lines.push(esc("O detalhe por país segue o Anexo 1. A tabela regional da seção 1 atribui 1.872.915 à Europa e 65.682 ao Oriente Médio, contra 1.872.945 e 65.652 no Anexo; o total é o mesmo."));
+  lines.push(esc("Iquitos (Peru), Phnom Penh (Camboja) e Kinshasa (República Democrática do Congo) constam como não informado e não entram nas somas."));
+  lines.push(esc("Estimativas consulares de nacionais brasileiros, incluindo dupla cidadania e descendentes; não são contagens censitárias e não têm margem de erro publicada."));
+  lines.push(esc("Série anual: edições de Brasileiros no Mundo — Estimativas (2009, 2011, 2012, 2013, 2014), Comunidades Brasileiras no Exterior (2021, 2022, 2023), Relatório Consular Anual 2025 e tabela retrospectiva do MRE publicada desde a edição de 2022. Sem publicação para 2011, 2017 e 2019."));
+  const blob = new Blob(["\uFEFF"+lines.join("\n")], { type:"text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "brasileiros_no_exterior_mre_2025.csv";
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+document.getElementById("f-busca").addEventListener("input", e=>{ STATE.query = e.target.value.trim().toLowerCase(); renderTable(); });
+document.getElementById("btn-csv").addEventListener("click", exportCSV);
+document.getElementById("tg-labels").addEventListener("change", e=>{
+  STATE.labels = e.target.checked; Object.values(charts).forEach(c=>c.update("none")); });
+document.querySelectorAll("#tbl thead th").forEach(th=>{
+  th.addEventListener("click", ()=>{
+    const k = th.dataset.key;
+    STATE.sort.dir = (STATE.sort.key === k) ? -STATE.sort.dir : (k==="regiao"||k==="pais" ? 1 : -1);
+    STATE.sort.key = k;
+    document.querySelectorAll("#tbl thead th").forEach(x=>x.removeAttribute("aria-sort"));
+    th.setAttribute("aria-sort", STATE.sort.dir === 1 ? "ascending" : "descending");
+    renderTable();
+  });
+});
+
+document.getElementById("f-source").textContent =
+  "Fonte: Ministério das Relações Exteriores — Relatório Consular Anual 2025, seção 1 e Anexo 1 (Secretaria de Comunidades Brasileiras e Assuntos Consulares e Jurídicos); série anual a partir das edições anteriores de Brasileiros no Mundo — Estimativas e Comunidades Brasileiras no Exterior; compilação do Instituto Diáspora Brasil";
+renderKPIs(); renderStrips(); renderBlocos(); renderTable(); buildAll();
+})();
+
+</script>
+</body>
+</html>

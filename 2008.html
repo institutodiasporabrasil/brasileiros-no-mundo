@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brasileiros no Mundo — MRE, 2ª edição (ano-base 2008)</title>
+<meta name="description" content="Estimativa de brasileiros residentes no exterior, ano-base 2008. Fonte: Ministério das Relações Exteriores." />
+<link rel="stylesheet" href="assets/painel.css" />
+<script src="assets/painel.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="wrap">
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="Alternar tema">🌓 Tema</button>
+
+<header class="masthead">
+  <img class="logo logo-light" src="logo.png" alt="Instituto Diáspora Brasil" width="171" height="64" />
+  <img class="logo logo-dark" src="logo-dark.png" alt="Instituto Diáspora Brasil" width="171" height="64" />
+  <div class="eyebrow">Ministério das Relações Exteriores · <strong>Brasileiros no Mundo — Estimativas · 2ª edição, setembro de 2009 · ano-base 2008</strong></div>
+  <h1>Brasileiros no Mundo</h1>
+  <p class="standfirst">3.040.993 brasileiros em 117 países com repartição consular, em 2008.</p>
+</header>
+
+<div class="toolbar filters">
+  <div class="bar-left">
+    <img class="bar-logo logo-light" src="logo.png" alt="Instituto Diáspora Brasil" width="75" height="28" />
+    <img class="bar-logo logo-dark" src="logo-dark.png" alt="Instituto Diáspora Brasil" width="75" height="28" />
+    <label class="year-pick">Ano-base <select id="yearSelect" aria-label="Ano-base"><option value="2025" data-href="./">2025</option><option value="2023" data-href="2023.html">2023</option><option value="2022" data-href="2022.html">2022</option><option value="2021" data-href="2021.html">2021</option><option value="2020" data-href="2020.html">2020</option><option value="2015" data-href="2015.html">2015</option><option value="2013" data-href="2013.html">2013</option><option value="2012" data-href="2012.html">2012</option><option value="2010" data-href="2010.html">2010</option><option value="2008" data-href="2008.html" selected>2008</option><option value="2007" data-href="2007.html">2007</option></select></label>
+  <div class="legend">
+    <span><i class="swatch sw-fb"></i> Estimativa de brasileiros, 2008</span>
+    <span><i class="swatch sw-other"></i> Comparação: Relatório Consular Anual 2025</span>
+  </div>
+  </div>
+  <div class="controls">
+    <label class="switch"><input type="checkbox" id="tg-labels" checked> Rótulos de dados</label>
+    <button class="btn" id="btn-csv">Baixar tabelas (CSV)</button>
+  </div>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="sec-actions">
+  <button class="btn" id="toggleAll" type="button" aria-pressed="false">Abrir todas as seções</button>
+</div>
+
+<section>
+  <div class="sec-head"><span class="sec-num">01</span><h2>Painel principal — 2008</h2>
+    <span class="sec-note">Distribuição por região</span></div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Distribuição regional</h3>
+      <div class="universe" id="u-regioes"></div>
+      <div class="chart-box"><canvas id="c-regioes"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Participação de cada região</h3>
+      <div class="universe">Em percentual do total mundial (3.040.993)</div>
+      <div class="chart-box"><canvas id="c-regioesPct"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">02</span><h2>Painel por país</h2>
+    <span class="sec-note">117 países com repartição consular</span></div>
+  <div class="card" style="margin-bottom:var(--gap)">
+    <h3>Vinte maiores comunidades</h3>
+    <div class="universe" id="u-top"></div>
+    <div class="chart-box tall"><canvas id="c-top"></canvas></div>
+  </div>
+  <div class="table-tools">
+    <select id="f-regiao"></select>
+    <span id="regiao-nota" style="font-size:12px;color:var(--muted)"></span>
+  </div>
+  <div class="card">
+    <h3 id="regiao-titulo">Países da região</h3>
+    <div class="universe">Estimativa por país. A escala passa a logarítmica quando o maior valor da região supera em mais de 500 vezes o menor.</div>
+    <div class="chart-box tall"><canvas id="c-regiaoPaises"></canvas></div>
+  </div>
+  <div class="card" style="margin-top:var(--gap)">
+    <h3>Estados Unidos por jurisdição consular</h3>
+    <div class="universe">Nove Consulados-Gerais em funcionamento em 2008; as jurisdições somam exatamente 1.280.000. Boston (Massachusetts, Maine, New Hampshire, Rhode Island e Vermont) e Nova York (Connecticut, Delaware, New Jersey, New York e Pensilvânia) aparecem empatados com 350.000; Miami (Flórida, Porto Rico e Ilhas Virgens) vem em seguida, com 300.000. Os três somam 78,1% do total no país.</div>
+    <div class="chart-box"><canvas id="c-eua"></canvas></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">03</span><h2>Concentração</h2>
+    <span class="sec-note">Quão desigual é a distribuição</span></div>
+  <div class="stat-strip" id="conc-strip" style="margin-bottom:var(--gap)"></div>
+  <div class="card">
+    <h3>Participação acumulada por posição no ranking</h3>
+    <div class="universe">Percentual do total mundial alcançado pelos n maiores destinos. A concentração é maior que em 2025: Estados Unidos, Paraguai e Japão respondiam por 61,2% do total, contra 56,0% dos três maiores destinos de 2025.</div>
+    <div class="chart-box"><canvas id="c-acumulado"></canvas></div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">04</span><h2>2008 em perspectiva</h2>
+    <span class="sec-note">Onde esta publicação se situa na série do MRE e o que mudou até 2025</span></div>
+  <div class="card" style="margin-bottom:var(--gap)">
+    <h3>Evolução do total estimado</h3>
+    <div class="universe">Série do painel de 2025 (edições anuais e tabela retrospectiva do MRE). Esta edição corresponde ao ano-base 2008, primeiro ponto da série, destacado com triângulo escuro (3.040.993). Círculo vazado cinza em 2007: edição de julho de 2008 (3.044.762), referente a 2007 e fora da série — a própria 2ª edição adverte que as duas não são diretamente comparáveis. Ponto cheio verde: total publicado na edição do próprio ano-base. Ponto âmbar: valor apenas da tabela retrospectiva. Losango vazado cinza: valor aproximado citado em texto (2024). Losango vermelho: valor alternativo para 2012 na tabela retrospectiva. Não há publicação para 2011, 2017 e 2019.</div>
+    <div class="chart-box"><canvas id="c-serie"></canvas></div>
+  </div>
+  <div class="stat-strip" id="persp-strip" style="margin-bottom:var(--gap)"></div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Regiões: 2008 e 2025</h3>
+      <div class="universe">Estimativa de 2008 contra o RCA 2025, este reagrupado na classificação regional de 2008: Turquia, Jordânia e Armênia voltam ao Oriente Médio; “América Central e Caribe” corresponde à “América Central” de 2008.</div>
+      <div class="chart-box tall"><canvas id="c-reg25"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Quinze maiores destinos de 2008: 2008 e 2025</h3>
+      <div class="universe">Reino Unido em 2025 inclui “Escócia e Irlanda do Norte” (44.000), listada à parte no RCA. A Guiana Francesa de 2025 soma dois postos (Caiena e Saint-Georges de l'Oyapock).</div>
+      <div class="chart-box tall"><canvas id="c-pais25"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">05</span><h2>Notas metodológicas</h2>
+    <span class="sec-note">O que os números medem e onde divergem</span></div>
+  <div class="card">
+    <table class="matrix" id="notas"></table>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="sec-num">06</span><h2>Tabela completa</h2>
+    <span class="sec-note">Os 117 países da 2ª edição</span></div>
+  <div class="table-tools">
+    <select id="f-tabela"><option value="all">Todas as regiões</option></select>
+    <input type="search" id="f-busca" placeholder="Filtrar países…" aria-label="Filtrar países">
+    <span id="row-count" style="font-size:12px;color:var(--muted)"></span>
+  </div>
+  <div class="table-wrap">
+    <table id="tbl">
+      <thead><tr>
+        <th data-key="regiao">Região</th><th data-key="pais">País</th>
+        <th data-key="valor">Brasileiros</th><th data-key="pctMundo">% do mundo</th>
+        <th data-key="pctRegiao">% da região</th><th data-key="v25">RCA 2025</th>
+        <th data-key="var25">Variação</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div class="key">
+    <span>Estimativas consulares, não contagem censitária</span>
+    <span>— sem registro correspondente no RCA 2025</span>
+  </div>
+</section>
+
+<footer>
+  <span id="f-source"></span>
+  <span>As estimativas do MRE contam nacionais brasileiros, incluindo dupla cidadania e descendentes; os censos dos países de destino contam nascidos no Brasil. São universos distintos.</span>
+</footer>
+
+</div>
+
+<script id="payload" type="application/json">{"paises":{"América do Norte":[["Canadá",26300],["Estados Unidos",1280000],["México",18800]],"América do Sul":[["Argentina",49500],["Bolívia",23800],["Chile",9200],["Colômbia",1800],["Equador",800],["Guiana",5000],["Guiana Francesa",19000],["Paraguai",300000],["Peru",4500],["Suriname",20000],["Uruguai",32200],["Venezuela",48000]],"América Central":[["Antígua e Barbuda",8],["Bahamas",250],["Barbados",37],["Belize",48],["Costa Rica",226],["Cuba",1000],["El Salvador",375],["Guatemala",380],["Haiti",70],["Honduras",500],["Jamaica",150],["Nicarágua",220],["Panamá",811],["República Dominicana",750],["Santa Lúcia",9],["Trinidad e Tobago",203]],"Europa":[["Alemanha",89000],["Áustria",3000],["Bélgica",42000],["Bulgária",70],["Croácia",170],["Dinamarca",3000],["Eslovênia",32],["Espanha",125000],["Finlândia",508],["França",60000],["Grécia",5100],["Holanda",17600],["Hungria",230],["Irlanda",15000],["Itália",70000],["Noruega",4100],["Polônia",336],["Portugal",137600],["Reino Unido",180000],["República Tcheca",347],["Romênia",110],["Rússia",400],["Sérvia",60],["Suécia",5000],["Suíça",57500],["Ucrânia",80],["Vaticano",14]],"África":[["África do Sul",1160],["Angola",30000],["Argélia",36],["Benin",8],["Botswana",26],["Cabo Verde",350],["Camarões",50],["Costa do Marfim",180],["Egito",362],["Etiópia",26],["Gabão",65],["Gana",20],["Guiné",40],["Guiné Bissau",300],["Guiné Equatorial",100],["Líbia",300],["Marrocos",110],["Moçambique",2700],["Namíbia",51],["Nigéria",312],["Quênia",130],["República D. Congo",80],["São Tomé e Príncipe",30],["Senegal",220],["Sudão",6],["Tanzânia",30],["Togo",15],["Tunísia",47],["Zâmbia",69],["Zimbabue",29]],"Oriente Médio":[["Arábia Saudita",686],["Armênia",8],["Catar",500],["Emirados Árabes",1200],["Irã",86],["Iraque",11],["Israel",20000],["Jordânia",1300],["Kuaite",290],["Líbano",5000],["Síria",2480],["Turquia",329]],"Ásia":[["Cazaquistão",30],["China",5700],["Cingapura",640],["Coréia do Sul",518],["Filipinas",300],["Índia",704],["Indonésia",220],["Japão",280000],["Malásia",200],["Paquistão",15],["Sri Lanka",26],["Tailândia",200],["Taiwan",650],["Timor-Leste",315],["Vietnã",39]],"Oceania":[["Austrália",18400],["Nova Zelândia",4100]]},"pub":{"América do Norte":1325100,"América do Sul":513800,"América Central":5037,"Europa":816257,"África":36852,"Oriente Médio":31890,"Ásia":289557,"Oceania":22500},"total":3040993,"v25":{"Canadá":151000,"Estados Unidos":2067225,"México":35000,"Argentina":90383,"Bolívia":46035,"Chile":22000,"Colômbia":14450,"Equador":3000,"Guiana":13645,"Guiana Francesa":185000,"Paraguai":270000,"Peru":14712,"Suriname":30000,"Uruguai":35600,"Venezuela":5300,"Antígua e Barbuda":4,"Bahamas":280,"Barbados":33,"Belize":40,"Costa Rica":1800,"Cuba":150,"El Salvador":250,"Guatemala":500,"Haiti":40,"Honduras":415,"Jamaica":50,"Nicarágua":130,"Panamá":4500,"República Dominicana":1100,"Trinidad e Tobago":500,"Alemanha":187090,"Áustria":9000,"Bélgica":50000,"Bulgária":350,"Croácia":500,"Dinamarca":6728,"Eslovênia":342,"Espanha":196990,"Finlândia":3000,"França":95000,"Grécia":4000,"Holanda":72000,"Hungria":1027,"Irlanda":80000,"Itália":159200,"Noruega":13205,"Polônia":3000,"Portugal":628000,"Reino Unido":234000,"República Tcheca":1427,"Romênia":600,"Rússia":5000,"Sérvia":500,"Suécia":20200,"Suíça":88000,"Ucrânia":121,"África do Sul":3600,"Angola":30000,"Argélia":98,"Benin":300,"Botswana":18,"Cabo Verde":380,"Camarões":58,"Costa do Marfim":190,"Egito":2000,"Etiópia":80,"Gabão":80,"Gana":100,"Guiné":35,"Guiné Bissau":412,"Guiné Equatorial":30,"Marrocos":319,"Moçambique":2600,"Namíbia":150,"Nigéria":255,"Quênia":168,"São Tomé e Príncipe":167,"Senegal":205,"Togo":35,"Tunísia":500,"Zâmbia":50,"Zimbabue":9,"Arábia Saudita":1873,"Armênia":30,"Catar":3000,"Emirados Árabes":15500,"Irã":100,"Iraque":145,"Israel":14470,"Jordânia":4000,"Kuaite":443,"Líbano":23000,"Turquia":1500,"Cazaquistão":95,"China":7520,"Cingapura":2709,"Coréia do Sul":1833,"Filipinas":400,"Índia":1620,"Indonésia":1000,"Japão":210213,"Malásia":500,"Paquistão":40,"Tailândia":2000,"Taiwan":1700,"Timor-Leste":150,"Vietnã":400,"Austrália":72420,"Nova Zelândia":12000},"r25":{"América do Norte":2253225,"Europa":1871415,"Oriente Médio":71182,"América do Sul":730125,"Ásia":230352,"Oceania":84432,"África":42368,"América Central":9807},"total25":5292906,"serie":[[2008,3040993,"2ª edição, set. 2009 — ano-base 2008","edicao"],[2009,3180074,"Tabela retrospectiva do MRE, edição ano-base 2022","retro"],[2010,3122813,"3ª edição, jun. 2011 — ano-base 2010","edicao"],[2012,2547079,"Apêndice “Número e distribuição de brasileiros no mundo”, 2012","edicao"],[2013,2801249,"Edição ano-base 2013","edicao"],[2014,3105922,"Edição ano-base 2014","edicao"],[2015,2722316,"Tabela retrospectiva do MRE, edição ano-base 2022","retro"],[2016,3083255,"Tabela retrospectiva do MRE, edição ano-base 2022","retro"],[2018,3590022,"Tabela retrospectiva do MRE, edição ano-base 2022","retro"],[2020,4215800,"Tabela retrospectiva do MRE, edição ano-base 2022","retro"],[2021,4404255,"Edição ano-base 2021","edicao"],[2022,4598735,"Edição ano-base 2022","edicao"],[2023,4996951,"Edição ano-base 2023, tabela de distribuição regional","edicao"],[2024,5180000,"Valor aproximado citado no texto do RCA 2025","aprox"],[2025,5292906,"Relatório Consular Anual 2025","edicao"]],"serieAlt":[[2012,1898762,"Tabela retrospectiva do MRE (edição 2022): diverge do apêndice publicado em 2012"]],"v07":{"Canadá":20650,"Estados Unidos":1240000,"México":18000,"Argentina":38500,"Bolívia":15091,"Chile":3938,"Colômbia":2215,"Equador":900,"Guiana":2307,"Guiana Francesa":20000,"Paraguai":487517,"Peru":3104,"Suriname":8000,"Uruguai":18848,"Venezuela":11288,"Bahamas":80,"Barbados":41,"Belize":35,"Costa Rica":2002,"Cuba":1000,"El Salvador":353,"Guatemala":431,"Haiti":35,"Honduras":450,"Jamaica":244,"Nicarágua":182,"Panamá":800,"República Dominicana":750,"Trinidad e Tobago":208,"Alemanha":46209,"Áustria":1400,"Bélgica":43638,"Bulgária":60,"Croácia":180,"Dinamarca":2500,"Espanha":110000,"Finlândia":510,"França":30000,"Grécia":4750,"Holanda":16399,"Hungria":200,"Irlanda":17000,"Itália":132000,"Noruega":2160,"Polônia":1500,"Portugal":147500,"Reino Unido":150000,"República Tcheca":135,"Romênia":110,"Rússia":180,"Sérvia":63,"Suécia":5000,"Suíça":55000,"Ucrânia":86,"Vaticano":14,"África do Sul":1700,"Angola":10000,"Argélia":26,"Benin":11,"Botswana":23,"Cabo Verde":100,"Camarões":53,"Costa do Marfim":90,"Egito":200,"Etiópia":32,"Gabão":37,"Gana":50,"Guiné":35,"Guiné Bissau":217,"Guiné Equatorial":0,"Líbia":205,"Marrocos":100,"Moçambique":1500,"Namíbia":45,"Nigéria":270,"Quênia":105,"República D. Congo":93,"São Tomé e Príncipe":20,"Senegal":205,"Sudão":35,"Tanzânia":24,"Togo":20,"Tunísia":47,"Zâmbia":74,"Zimbabue":6,"Arábia Saudita":400,"Armênia":35,"Catar":220,"Emirados Árabes":718,"Irã":80,"Iraque":10,"Israel":15000,"Jordânia":1120,"Kuaite":250,"Líbano":9433,"Síria":2800,"Turquia":275,"Cazaquistão":20,"China":4600,"Cingapura":600,"Coréia do Sul":350,"Filipinas":512,"Índia":506,"Indonésia":200,"Japão":310000,"Malásia":100,"Paquistão":17,"Tailândia":125,"Taiwan":1000,"Vietnã":60,"Austrália":12000,"Nova Zelândia":5250,"Timor-Leste":195},"total07":3044762,"eua":[["Boston",350000],["Nova York",350000],["Miami",300000],["Atlanta",80000],["Los Angeles",52000],["Houston",50000],["São Francisco",45000],["Chicago",27000],["Washington",26000]]}</script>
+<script>
+(function(){
+"use strict";
+
+const D = JSON.parse(document.getElementById("payload").textContent);
+const C = idbCores();
+const CORES = idbRampa();
+const STATE = { labels:true, regiao:"América do Norte", tabela:"all", query:"", sort:{ key:"valor", dir:-1 } };
+
+const nf  = new Intl.NumberFormat("pt-BR");
+const nf1 = new Intl.NumberFormat("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const nf2 = new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num = v => v == null ? "n/d" : nf.format(Math.round(v));
+const pct = v => v == null ? "n/d" : nf1.format(v) + "%";
+const mi  = v => v >= 1e6 ? nf2.format(v/1e6) + " mi" : nf.format(Math.round(v/1e3)) + " mil";
+const compact = v => v >= 1e6 ? nf1.format(v/1e6)+" mi" : v >= 1000 ? nf.format(Math.round(v/1000))+" mil" : nf.format(v);
+const varp = (a,b) => (b/a-1)*100;
+const sinal = v => (v>=0?"+":"−") + nf1.format(Math.abs(v)) + "%";
+
+const TOTAL = D.total;
+const REG = D.pub;
+const REGIOES = Object.keys(REG).sort((a,b)=>REG[b]-REG[a]);
+const TODOS = Object.entries(D.paises).flatMap(([reg, lst]) =>
+  lst.map(p => { const v25 = D.v25[p[0]] == null ? null : D.v25[p[0]];
+    return { regiao:reg, pais:p[0], valor:p[1], pctMundo:p[1]/TOTAL*100, pctRegiao:p[1]/REG[reg]*100,
+             v25, var25: (v25 != null && p[1] > 0) ? varp(p[1], v25) : null }; }))
+  .sort((a,b)=>b.valor-a.valor);
+const acum = n => TODOS.slice(0,n).reduce((s,p)=>s+p.valor,0)/TOTAL*100;
+const P = nome => TODOS.find(p=>p.pais===nome);
+
+function renderKPIs(){
+  const eua = P("Estados Unidos");
+  const an = REG["América do Norte"] + REG["Europa"];
+  const cards = [
+    { l:"Brasileiros no exterior", v:mi(TOTAL), s:"estimativa consular · ano-base 2008", accent:true },
+    { l:"Estados Unidos", v:pct(eua.pctMundo), s:num(eua.valor)+" pessoas — dois em cada cinco" },
+    { l:"América do Norte e Europa", v:pct(an/TOTAL*100), s:"as duas maiores regiões somadas" },
+    { l:"Três maiores destinos", v:pct(acum(3)), s:"Estados Unidos, Paraguai e Japão" },
+    { l:"Países com repartição", v:String(TODOS.length), s:"cobertura limitada à rede consular de 2008" },
+    { l:"Até 2025", v:sinal(varp(TOTAL, D.total25)), s:"de "+num(TOTAL)+" para "+num(D.total25)+" (RCA 2025)" }
+  ];
+  document.getElementById("kpis").innerHTML = cards.map(c=>`
+    <div class="kpi${c.accent?" accent":""}">
+      <div class="k-label">${c.l}</div><div class="k-value">${c.v}</div><div class="k-sub">${c.s}</div>
+    </div>`).join("");
+}
+
+function renderStrips(){
+  const strip = (id,arr)=>document.getElementById(id).innerHTML = arr.map(s=>
+    `<div class="stat"><div class="s-label">${s.l}</div><div class="s-value">${s.v}</div><div class="s-cmp">${s.c}</div></div>`).join("");
+  let n90 = 0, soma = 0;
+  for (const p of TODOS){ soma += p.valor; n90++; if (soma/TOTAL >= .9) break; }
+  strip("conc-strip", [
+    { l:"Maior destino", v:pct(acum(1)), c:"Estados Unidos" },
+    { l:"Três maiores destinos", v:pct(acum(3)), c:"Estados Unidos, Paraguai e Japão" },
+    { l:"Dez maiores destinos", v:pct(acum(10)), c:"de "+TODOS.length+" países" },
+    { l:"Para chegar a 90%", v:n90 + " destinos", c:"os outros " + (TODOS.length-n90) + " somam 10%" },
+    { l:"Mediana", v:num(TODOS[Math.floor(TODOS.length/2)].valor), c:"metade dos países tem menos que isso" }
+  ]);
+  const ch = n => sinal(P(n).var25);
+  strip("persp-strip", [
+    { l:"Total, 2008–2025", v:sinal(varp(TOTAL,D.total25)), c:mi(TOTAL)+" → "+mi(D.total25)+"; ver nota sobre comparabilidade" },
+    { l:"Estados Unidos", v:ch("Estados Unidos"), c:mi(P("Estados Unidos").valor)+" → "+mi(P("Estados Unidos").v25) },
+    { l:"Portugal", v:ch("Portugal"), c:num(P("Portugal").valor)+" → "+num(P("Portugal").v25) },
+    { l:"Japão", v:ch("Japão"), c:num(P("Japão").valor)+" → "+num(P("Japão").v25) },
+    { l:"Paraguai", v:ch("Paraguai"), c:num(P("Paraguai").valor)+" → "+num(P("Paraguai").v25) }
+  ]);
+}
+
+function renderTextos(){
+  const an = REG["América do Norte"] + REG["Europa"];
+  document.getElementById("u-regioes").textContent =
+    "Os oito blocos somam exatamente os " + num(TOTAL) + " do total publicado. América do Norte e Europa concentram " +
+    pct(an/TOTAL*100) + " da população estimada.";
+  document.getElementById("u-top").textContent =
+    "Os dez primeiros respondem por " + pct(acum(10)) + " do total. Estados Unidos, Paraguai e Japão juntos chegam a " +
+    pct(acum(3)) + ". O Paraguai é o segundo destino, com " + num(P("Paraguai").valor) +
+    "; em 2025 cairia para o terceiro lugar, atrás de Portugal.";
+}
+
+/* ---------- gráficos ---------- */
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+Chart.defaults.font.size = 11.5;
+Chart.defaults.color = C.muted;
+Chart.defaults.animation = false;
+Chart.defaults.maintainAspectRatio = false;
+const charts = {};
+
+const valueLabels = {
+  id:"valueLabels",
+  afterDatasetsDraw(chart){
+    if (!STATE.labels) return;
+    const ctx = chart.ctx, horiz = chart.options.indexAxis === "y", line = chart.config.type === "line";
+    ctx.save(); ctx.font = "600 9px " + Chart.defaults.font.family; ctx.fillStyle = C.ink;
+    chart.data.datasets.forEach((ds,di)=>{
+      const meta = chart.getDatasetMeta(di);
+      if (meta.hidden || ds.noLabels) return;
+      meta.data.forEach((el,i)=>{
+        if (ds.showAt && !ds.showAt[i]) return;
+        const raw = ds.data[i];
+        const v = (raw && typeof raw === "object") ? raw.y : raw;
+        if (v == null || !isFinite(v)) return;
+        if (!line && (horiz ? el.height : el.width) < 5) return;
+        const txt = (ds.fmt || num)(v, i);
+        if (line){ ctx.textAlign="center";
+          if (ds.below && ds.below[i]){ ctx.textBaseline="top"; ctx.fillText(txt, el.x, el.y + 9); }
+          else { ctx.textBaseline="bottom"; ctx.fillText(txt, el.x, el.y - 8); } }
+        else if (horiz){ ctx.textAlign="left"; ctx.textBaseline="middle"; ctx.fillText(txt, el.x + 4, el.y); }
+        else { ctx.textAlign="center"; ctx.textBaseline="bottom"; ctx.fillText(txt, el.x, el.y - 4); }
+      });
+    });
+    ctx.restore();
+  }
+};
+
+function make(id,cfg){ if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); return charts[id]; }
+
+function bars(id, labels, datasets, o){
+  o = o || {};
+  const horiz = !!o.horizontal, fmt = o.fmt || num;
+  datasets.forEach(d=>{ d.fmt = d.fmt || fmt; d.borderWidth = 0; d.borderRadius = 2;
+    d.barPercentage = o.barPercentage || .86; d.categoryPercentage = o.categoryPercentage || .72; });
+  const logTick = v => { const l=Math.log10(v); return Math.abs(l-Math.round(l))<1e-9 ? compact(v) : ""; };
+  const scaleVal = Object.assign({ beginAtZero:!o.log, grace:"16%", grid:{ color:C.line, drawTicks:false },
+    border:{display:false}, ticks:{ autoSkip:!o.log, maxRotation:0, callback:v=>o.log ? logTick(v) : (o.axisFmt||compact)(v) } },
+    o.log ? { type:"logarithmic", min:1 } : {});
+  const scaleCat = { grid:{ display:false }, border:{ color:C.line },
+    ticks:{ autoSkip:false, maxRotation:0, callback:function(v){ const l=this.getLabelForValue(v);
+      return (typeof l==="string" && l.length>30)? l.slice(0,29)+"…" : l; } } };
+  return make(id, { type:"bar", data:{ labels, datasets }, plugins:[valueLabels],
+    options:{ indexAxis: horiz ? "y" : "x", layout:{ padding:{ top:12, right: horiz ? (o.log ? 58 : 30) : 0 } },
+      plugins:{ legend:{ display:!!o.legend, position:"bottom", labels:{ boxWidth:11, boxHeight:11 } },
+        tooltip:{ backgroundColor:C.tip, padding:10, cornerRadius:3,
+          callbacks:{ label: ctx => " " + (o.legend ? ctx.dataset.label + ": " : "") + (ctx.dataset.fmt||fmt)(horiz?ctx.parsed.x:ctx.parsed.y, ctx.dataIndex) } } },
+      scales: horiz ? { x:scaleVal, y:scaleCat } : { x:scaleCat, y:scaleVal } } });
+}
+
+function buildAll(){
+  bars("c-regioes", REGIOES,
+    [{ label:"Brasileiros", data: REGIOES.map(r=>REG[r]), backgroundColor: REGIOES.map((r,i)=>CORES[i]) }],
+    { horizontal:true, categoryPercentage:.7 });
+  charts["c-regioes"].options.plugins.tooltip.callbacks.afterLabel =
+    ctx => "  " + pct(REG[REGIOES[ctx.dataIndex]]/TOTAL*100) + " do total mundial";
+  charts["c-regioes"].update("none");
+
+  bars("c-regioesPct", REGIOES,
+    [{ label:"Participação", data: REGIOES.map(r=>REG[r]/TOTAL*100), fmt:pct,
+       backgroundColor: REGIOES.map((r,i)=>CORES[i]) }],
+    { horizontal:true, fmt:pct, axisFmt:v=>v+"%", categoryPercentage:.7 });
+
+  const top = TODOS.slice(0,20);
+  bars("c-top", top.map(p=>p.pais),
+    [{ label:"Brasileiros", data: top.map(p=>p.valor), backgroundColor: top.map((p,i)=> i === 0 ? C.flag : C.fb) }],
+    { horizontal:true, categoryPercentage:.82 });
+  charts["c-top"].options.plugins.tooltip.callbacks.afterLabel =
+    ctx => "  " + pct(top[ctx.dataIndex].pctMundo) + " do total · " + top[ctx.dataIndex].regiao;
+  charts["c-top"].update("none");
+
+  buildRegiao();
+
+  bars("c-eua", D.eua.map(j=>j[0]),
+    [{ label:"Brasileiros", data: D.eua.map(j=>j[1]), backgroundColor: D.eua.map((j,i)=> i < 3 ? C.flag : C.fb) }],
+    { horizontal:true, categoryPercentage:.8 });
+  charts["c-eua"].options.plugins.tooltip.callbacks.afterLabel =
+    ctx => "  " + pct(D.eua[ctx.dataIndex][1]/P("Estados Unidos").valor*100) + " do total nos Estados Unidos";
+  charts["c-eua"].update("none");
+
+  const ac = []; let soma = 0;
+  TODOS.forEach(p=>{ soma += p.valor; ac.push(soma/TOTAL*100); });
+  make("c-acumulado", { type:"line",
+    data:{ labels: TODOS.map((p,i)=>i+1),
+      datasets:[{ data: ac, borderColor:C.fb, backgroundColor:C.fbFill,
+        fill:true, tension:.2, borderWidth:2, pointRadius:0, noLabels:true }] },
+    options:{ plugins:{ legend:{display:false},
+        tooltip:{ backgroundColor:C.tip, padding:10, cornerRadius:3, intersect:false, mode:"index",
+          callbacks:{ title: it => "Os " + it[0].label + " maiores destinos",
+                      label: ctx => " " + pct(ctx.parsed.y) + " do total mundial",
+                      afterLabel: ctx => "  até " + TODOS[ctx.dataIndex].pais } } },
+      scales:{ x:{ grid:{display:false}, border:{color:C.line},
+                 title:{display:true,text:"Destinos, em ordem decrescente"},
+                 ticks:{ maxTicksLimit:12, autoSkip:true } },
+               y:{ beginAtZero:true, max:100, grid:{color:C.line, drawTicks:false},
+                   border:{display:false}, ticks:{ callback:v=>v+"%" } } } } });
+
+  buildSerie();
+
+  bars("c-reg25", REGIOES,
+    [{ label:"2008 · 2ª edição", data: REGIOES.map(r=>REG[r]), backgroundColor:C.other },
+     { label:"2025 · RCA", data: REGIOES.map(r=>D.r25[r]), backgroundColor:C.fb }],
+    { horizontal:true, legend:true, categoryPercentage:.78, barPercentage:.9 });
+  charts["c-reg25"].options.plugins.tooltip.callbacks.afterLabel =
+    ctx => ctx.datasetIndex === 1 ? "  " + sinal(varp(REG[REGIOES[ctx.dataIndex]], D.r25[REGIOES[ctx.dataIndex]])) + " sobre 2008" : "";
+  charts["c-reg25"].update("none");
+
+  const t15 = TODOS.slice(0,15);
+  bars("c-pais25", t15.map(p=>p.pais),
+    [{ label:"2008 · 2ª edição", data: t15.map(p=>p.valor), backgroundColor:C.other },
+     { label:"2025 · RCA", data: t15.map(p=>p.v25), backgroundColor:C.fb }],
+    { horizontal:true, legend:true, categoryPercentage:.8, barPercentage:.9 });
+  charts["c-pais25"].options.plugins.tooltip.callbacks.afterLabel =
+    ctx => ctx.datasetIndex === 1 && t15[ctx.dataIndex].var25 != null ? "  " + sinal(t15[ctx.dataIndex].var25) + " sobre 2008" : "";
+  charts["c-pais25"].update("none");
+}
+
+function buildSerie(){
+  const s = D.serie;
+  const COR_PT = { edicao:C.fb, retro:C.usb, aprox:C.card };
+  const BORDA_PT = { edicao:C.fb, retro:C.usb, aprox:C.other };
+  const rotular = new Set([2008,2012,2016,2020,2023,2025]);
+  make("c-serie", { type:"line",
+    data:{ datasets:[
+      { label:"Total estimado", data: s.map(x=>({x:x[0], y:x[1]})), fmt:num,
+        borderColor:C.fb, borderWidth:2, fill:false, tension:0, showLine:true, spanGaps:true,
+        pointRadius: s.map(x=>x[3]==="aprox" ? 5 : 5.5),
+        pointStyle: s.map(x=>x[3]==="aprox" ? "rectRot" : "circle"),
+        pointBackgroundColor: s.map(x=>COR_PT[x[3]]),
+        pointBorderColor: s.map(x=>BORDA_PT[x[3]]),
+        pointBorderWidth:2, below: s.map(x=>x[3]==="aprox"),
+        showAt: s.map(x=>rotular.has(x[0])) },
+      { label:"Valor divergente", data: D.serieAlt.map(x=>({x:x[0], y:x[1]})), fmt:num,
+        borderColor:C.flag, showLine:false,
+        pointRadius:5, pointStyle:"rectRot", pointBackgroundColor:C.card,
+        pointBorderColor:C.flag, pointBorderWidth:2, below:[true], showAt:[true] },
+      { label:"Esta edição", data:[{x:2008, y:TOTAL}], fmt:num, showLine:false,
+        pointRadius:8, pointStyle:"triangle", pointBackgroundColor:C.ink, pointBorderColor:C.card,
+        pointBorderWidth:1.5, noLabels:true, order:-1 },
+      { label:"Edição de julho de 2008", data:[{x:2007, y:D.total07}], fmt:num, showLine:false,
+        pointRadius:5.5, pointStyle:"circle", pointBackgroundColor:C.card, pointBorderColor:C.other,
+        pointBorderWidth:2, below:[true], showAt:[true] }] },
+    plugins:[valueLabels],
+    options:{ layout:{padding:{top:24, right:46, left:10, bottom:6}},
+      plugins:{ legend:{display:false},
+        tooltip:{ backgroundColor:C.tip, padding:10, cornerRadius:3,
+          callbacks:{ title: it => it[0].datasetIndex === 3 ? "Edição de julho de 2008 (referente a 2007)" : "Ano-base " + it[0].parsed.x,
+                      label: ctx => " " + num(ctx.parsed.y),
+                      afterLabel: ctx => ctx.datasetIndex === 0 ? "  " + s.find(x=>x[0]===ctx.parsed.x)[2]
+                        : ctx.datasetIndex === 1 ? "  " + D.serieAlt[0][2]
+                        : ctx.datasetIndex === 2 ? "  2ª edição, set. 2009 — este painel"
+                        : "  Estimativa dos postos; não diretamente comparável" } } },
+      scales:{ x:{ type:"linear", min:2006, max:2026, grid:{display:false}, border:{color:C.line},
+                   title:{display:true,text:"Ano-base · sem publicação para 2011, 2017 e 2019"},
+                   afterBuildTicks: a => { a.ticks = [{value:2007}].concat(s.map(x=>({ value:x[0] }))); },
+                   ticks:{ autoSkip:false, maxRotation:0, font:{size:10.5}, callback:v=>String(v) } },
+               y:{ beginAtZero:true, grace:"14%", grid:{color:C.line, drawTicks:false},
+                   border:{display:false}, ticks:{ callback:v=>compact(v) } } } } });
+}
+
+function buildRegiao(){
+  const lst = TODOS.filter(p=>p.regiao===STATE.regiao);
+  const pos = lst.filter(p=>p.valor>0);
+  const lg = pos[0].valor / pos[pos.length-1].valor > 500;
+  const rows = lg ? pos : lst;
+  bars("c-regiaoPaises", rows.map(p=>p.pais),
+    [{ label:"Brasileiros", data: rows.map(p=>p.valor), backgroundColor: rows.map((p,i)=> i === 0 ? C.flag : C.fb) }],
+    { horizontal:true, log:lg, categoryPercentage:.86 });
+  charts["c-regiaoPaises"].options.plugins.tooltip.callbacks.afterLabel =
+    ctx => "  " + pct(rows[ctx.dataIndex].pctRegiao) + " da região";
+  charts["c-regiaoPaises"].update("none");
+  document.getElementById("c-regiaoPaises").parentNode.style.height = Math.max(240, rows.length*24 + 60) + "px";
+  charts["c-regiaoPaises"].resize();
+  document.getElementById("regiao-titulo").textContent = STATE.regiao;
+  document.getElementById("regiao-nota").textContent =
+    num(REG[STATE.regiao]) + " brasileiros · " + lst.length + " países · " +
+    pct(REG[STATE.regiao]/TOTAL*100) + " do total mundial" + (lg ? " · escala logarítmica" : "");
+}
+
+/* ---------- blocos ---------- */
+const NOTAS = [
+  ["Uma estimativa por país",
+   "A 2ª edição publica um único número por país, em vez das três colunas da edição de julho de 2008. Segundo a apresentação, cada número se baseia em informações locais, quando disponíveis — levantamentos oficiais, estimativas de ONGs, pesquisas da mídia —, ou em projeções das embaixadas e consulados a partir de serviços consulares, como emissão de passaportes e registro de atos notariais. A publicação não identifica qual critério foi usado em cada país, o que impede separar números de fonte local de projeções consulares."],
+  ["Totais conferidos",
+   "Os subtotais regionais coincidem com a soma dos países em todas as oito regiões, e a soma das regiões é exatamente 3.040.993, o total publicado. As nove jurisdições consulares dos Estados Unidos somam 1.280.000, o valor atribuído ao país."],
+  ["Não comparável com a edição anterior",
+   "A própria publicação adverte que suas estimativas, referentes a 2008, não são diretamente comparáveis com as da edição de julho de 2008. O total quase não se altera (3.044.762 para 3.040.993, −0,1%), mas isso encobre revisões grandes em sentidos opostos: Paraguai de 487.517 para 300.000, Itália de 132.000 para 70.000, Japão de 310.000 para 280.000; Alemanha de 46.209 para 89.000, Venezuela de 11.288 para 48.000, França e Angola dobrando ou triplicando. Mudanças dessa ordem em um ano refletem revisão de critério pelos postos, não fluxo migratório. Entram quatro países novos — Antígua e Barbuda, Santa Lúcia, Eslovênia e Sri Lanka —, elevando a cobertura de 113 para 117."],
+  ["Arredondamento",
+   "Dos 117 valores, 21 são múltiplos exatos de 1.000 e concentram 85,5% do total; 9 são múltiplos de 10.000, entre eles Estados Unidos (1.280.000), Paraguai (300.000), Japão (280.000) e Reino Unido (180.000). Nos Estados Unidos, todas as nove jurisdições são valores redondos, e Boston e Nova York aparecem empatadas em 350.000. São ordens de grandeza, não medições: diferenças de poucos milhares entre destinos não são interpretáveis."],
+  ["Jurisdições dos Estados Unidos mudaram depois de 2008",
+   "O recorte por jurisdição refere-se aos nove Consulados-Gerais em funcionamento em 2008. O RCA 2025 lista postos inexistentes nesta tabela, como Hartford e Orlando, com jurisdições recortadas das vigentes em 2008. A comparação por jurisdição entre os dois anos exige reconstituir as áreas e não é feita neste painel."],
+  ["Cobertura: apenas países com repartição consular",
+   "A tabela lista somente países com embaixada ou consulado em 2008. Comunidades em países sem posto — Luxemburgo, Palestina, Omã, Bahrein, entre outros presentes no RCA 2025 — ficam fora. O RCA 2025 tem 33 registros sem correspondente nesta edição, que somam 63.984 pessoas, a maior parte em “Escócia e Irlanda do Norte” (44.000), que é jurisdição consular, não acréscimo de cobertura. Oito países desta edição não têm registro próprio no RCA 2025, entre eles Vaticano, Síria, Líbia e Sri Lanka."],
+  ["Comparação com 2025 exige cautela",
+   "Os dois documentos medem o mesmo universo (nacionais brasileiros, incluindo dupla cidadania), mas com critérios que mudaram ao longo do tempo. A classificação regional também difere: Turquia, Jordânia e Armênia estavam no Oriente Médio em 2008; para a comparação regional, o RCA 2025 foi reagrupado na classificação de 2008. A queda no Japão (−24,9%) é compatível com o retorno de trabalhadores após a crise de 2008; a do Paraguai (−10,0%) é pequena diante das revisões já observadas entre as edições de 2008 e 2009. A alta na Guiana Francesa (de 19.000 para 185.000) reflete sobretudo a abertura de um segundo posto e a mudança de critério. Variações percentuais não devem ser lidas como taxas de crescimento populacional."],
+  ["Estimativa, não contagem",
+   "Os números são registros informados pela rede consular, não recenseamento. Contam nacionais brasileiros — universo mais amplo que o dos censos de destino, que contam nascidos no Brasil — e não incluem margem de erro nem metodologia de estimação publicada."]
+];
+
+function renderBlocos(){
+  document.getElementById("notas").innerHTML = NOTAS.map(n=>
+    `<tr><td class="cat">${n[0]}</td><td class="chan">${n[1]}</td></tr>`).join("");
+  const sel = document.getElementById("f-regiao");
+  REGIOES.forEach(r=>{ const o=document.createElement("option"); o.value=r; o.textContent=r;
+    if (r === STATE.regiao) o.selected = true; sel.appendChild(o); });
+  sel.addEventListener("change", e=>{ STATE.regiao = e.target.value; buildRegiao(); });
+  const t = document.getElementById("f-tabela");
+  REGIOES.forEach(r=>{ const o=document.createElement("option"); o.value=r; o.textContent=r; t.appendChild(o); });
+  t.addEventListener("change", e=>{ STATE.tabela = e.target.value; renderTable(); });
+}
+
+/* ---------- tabela ---------- */
+function renderTable(){
+  let rows = TODOS.filter(r =>
+    (STATE.tabela === "all" || r.regiao === STATE.tabela) &&
+    (!STATE.query || r.pais.toLowerCase().includes(STATE.query)));
+  const k = STATE.sort.key, d = STATE.sort.dir;
+  rows = rows.slice().sort((a,b)=>{
+    const x=a[k], y=b[k];
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    return typeof x === "string" ? d * x.localeCompare(y,"pt-BR") : d * (x-y);
+  });
+  document.getElementById("tbody").innerHTML = rows.map(r=>`<tr>
+    <td>${r.regiao}</td><td>${r.pais}</td><td style="font-weight:620">${num(r.valor)}</td>
+    <td class="pct">${nf2.format(r.pctMundo)}%</td><td class="pct">${nf1.format(r.pctRegiao)}%</td>
+    <td>${r.v25==null?'<span class="na">—</span>':num(r.v25)}</td>
+    <td class="pct">${r.var25==null?'<span class="na">—</span>':sinal(r.var25)}</td></tr>`).join("");
+  document.getElementById("row-count").textContent = rows.length + " de " + TODOS.length + " países";
+}
+
+function exportCSV(){
+  const esc = v => /[",\n]/.test(String(v)) ? '"'+String(v).replace(/"/g,'""')+'"' : v;
+  const lines = [["Nível","Região","País","Brasileiros (estimativa 2008)","% do mundo","% da região","RCA 2025"].join(",")];
+  TODOS.forEach(r=>lines.push(["País", r.regiao, r.pais, r.valor, r.pctMundo.toFixed(3), r.pctRegiao.toFixed(2), r.v25==null?"":r.v25].map(esc).join(",")));
+  REGIOES.forEach(g=>lines.push(["Região", g, "", REG[g], (REG[g]/TOTAL*100).toFixed(2), "", D.r25[g]].map(esc).join(",")));
+  lines.push(["Total", "", "", TOTAL, "100", "", D.total25].map(esc).join(","));
+  lines.push("");
+  D.eua.forEach(j=>lines.push(["Jurisdição consular (EUA)", "América do Norte", "Estados Unidos — " + j[0], j[1], (j[1]/TOTAL*100).toFixed(3), "", ""].map(esc).join(",")));
+  lines.push("");
+  lines.push(esc("Fonte: Ministério das Relações Exteriores (SGEB/DCB/DAC), Brasileiros no Mundo — Estimativas, 2ª edição, setembro de 2009, ano-base 2008. Coluna RCA 2025: Relatório Consular Anual 2025, Anexo 1."));
+  lines.push(esc("Segundo a publicação, as estimativas não são diretamente comparáveis com as da edição de julho de 2008."));
+  lines.push(esc("RCA 2025 reagrupado na classificação regional de 2008 (Turquia, Jordânia e Armênia no Oriente Médio). Reino Unido 2025 inclui Escócia e Irlanda do Norte."));
+  lines.push(esc("Estimativas consulares de nacionais brasileiros, incluindo dupla cidadania e descendentes; não são contagens censitárias e não têm margem de erro publicada."));
+  const blob = new Blob(["﻿"+lines.join("\n")], { type:"text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "brasileiros_no_mundo_mre_2009.csv";
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+document.getElementById("f-busca").addEventListener("input", e=>{ STATE.query = e.target.value.trim().toLowerCase(); renderTable(); });
+document.getElementById("btn-csv").addEventListener("click", exportCSV);
+document.getElementById("tg-labels").addEventListener("change", e=>{
+  STATE.labels = e.target.checked; Object.values(charts).forEach(c=>c.update("none")); });
+document.querySelectorAll("#tbl thead th").forEach(th=>{
+  th.addEventListener("click", ()=>{
+    const k = th.dataset.key;
+    STATE.sort.dir = (STATE.sort.key === k) ? -STATE.sort.dir : (k==="regiao"||k==="pais" ? 1 : -1);
+    STATE.sort.key = k;
+    document.querySelectorAll("#tbl thead th").forEach(x=>x.removeAttribute("aria-sort"));
+    th.setAttribute("aria-sort", STATE.sort.dir === 1 ? "ascending" : "descending");
+    renderTable();
+  });
+});
+
+document.getElementById("f-source").textContent =
+  "Fonte: Ministério das Relações Exteriores — Brasileiros no Mundo: Estimativas, 2ª edição, setembro de 2009 (SGEB/DCB/Divisão de Assistência Consular), ano-base 2008; comparações com o Relatório Consular Anual 2025 e a série anual do MRE; compilação do Instituto Diáspora Brasil";
+renderKPIs(); renderStrips(); renderTextos(); renderBlocos(); renderTable(); buildAll();
+window.idbRedesenhar = () => { Object.assign(C, idbCores()); CORES.splice(0, CORES.length, ...idbRampa()); Chart.defaults.color = C.muted; buildAll(); };
+})();
+</script>
+</body>
+</html>
